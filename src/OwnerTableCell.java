@@ -32,7 +32,10 @@ public class OwnerTableCell extends TableCell<State, String> {
             setGraphic(null);
         } else {
             this.current = getTableView().getItems().get(getIndex());
-            checkBox.setSelected(controller.country.getOwnedStates().contains(current));
+            if (controller.country.getOwnedStates() != null)
+                checkBox.setSelected(controller.country.getOwnedStates().contains(current));
+            else
+                checkBox.setSelected(false);
             setText(null);
             setGraphic(checkBox);
         }

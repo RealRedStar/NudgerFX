@@ -1,7 +1,6 @@
 import javafx.beans.property.*;
 
 import java.io.File;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -9,7 +8,7 @@ public class State {
     private IntegerProperty id;
     private StringProperty name;
     private ObjectProperty<File> file;
-    private StringProperty fileName;
+    private StringProperty fileDirectory;
     private StringProperty owner;
     private ObjectProperty<ArrayList<String>> cores;
 
@@ -18,7 +17,7 @@ public class State {
         this.id = new SimpleIntegerProperty(id);
         this.name = new SimpleStringProperty(name);
         this.file = new SimpleObjectProperty<>(file);
-        this.fileName = new SimpleStringProperty(file.getName());
+        this.fileDirectory = new SimpleStringProperty(file.getParentFile().getParentFile().getParentFile().getName());
         this.owner = new SimpleStringProperty(owner);
         this.cores = new SimpleObjectProperty<>(cores);
     }
@@ -47,12 +46,12 @@ public class State {
         return file;
     }
 
-    public String getFileName() {
-        return fileName.get();
+    public String getFileDirectory() {
+        return fileDirectory.get();
     }
 
-    public StringProperty fileNameProperty() {
-        return fileName;
+    public StringProperty fileDirectoryProperty() {
+        return fileDirectory;
     }
 
     public String getOwner() {
@@ -73,7 +72,7 @@ public class State {
 
     @Override
     public String toString() {
-        return getFileName();
+        return getFileDirectory();
     }
 
     @Override
@@ -81,11 +80,11 @@ public class State {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         State state = (State) o;
-        return Objects.equals(getId(), state.getId()) && Objects.equals(getName(), state.getName()) && Objects.equals(getFileName(), state.getFileName());
+        return Objects.equals(getId(), state.getId()) && Objects.equals(getName(), state.getName()) && Objects.equals(getFileDirectory(), state.getFileDirectory());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getName(), getFileName());
+        return Objects.hash(getId(), getName(), getFileDirectory());
     }
 }

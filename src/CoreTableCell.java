@@ -25,7 +25,10 @@ public class CoreTableCell extends TableCell<State, ArrayList<String>> {
             setGraphic(null);
         } else {
             this.current = getTableView().getItems().get(getIndex());
-            checkBox.setSelected(controller.country.getCoreStates().contains(current));
+            if (controller.country.getCoreStates() != null)
+                checkBox.setSelected(controller.country.getCoreStates().contains(current));
+            else
+                checkBox.setSelected(false);
             setText(null);
             setGraphic(checkBox);
         }

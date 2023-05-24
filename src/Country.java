@@ -5,30 +5,105 @@ import javafx.beans.property.StringProperty;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
-import java.io.File;
 import java.util.ArrayList;
 
-public class Country {
+public class Country implements Comparable<Country> {
     private StringProperty tag;
     private StringProperty name;
-    private int capitalID;
+    private StringProperty capitalID;
     private ObjectProperty<Color> color;
-    private ObjectProperty<Image> flag;
+    private ObjectProperty<Image> defaultFlag;
+    private ObjectProperty<Image> democraticFlag;
+    private ObjectProperty<Image> communistFlag;
+    private ObjectProperty<Image> fascistFlag;
+    private ObjectProperty<Image> neutralFlag;
     private ObjectProperty<ArrayList<State>> ownedStates;
     private ObjectProperty<ArrayList<State>> coreStates;
 
     public Country() {
-        this("", "", -1, null, null);
+        this("", "", "", null, null);
     }
 
-    public Country(String tag, String name, int capitalID, Color color, Image flag) {
+    public Country(String tag, String name, String capitalID, Color color, Image flag) {
+        this(tag, name, capitalID, color, flag, null, null, null, null, new ArrayList<>(), new ArrayList<>());
+    }
+
+    public Country(String tag, String name, String capitalID, Color color, Image defaultFlag, Image democraticFlag, Image communistFlag, Image fascistFlag, Image neutralFlag, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
         this.tag = new SimpleStringProperty(tag);
         this.name = new SimpleStringProperty(name);
-        this.capitalID = capitalID;
+        this.capitalID = new SimpleStringProperty(String.valueOf(capitalID));
         this.color = new SimpleObjectProperty<>(color);
-        this.flag = new SimpleObjectProperty<>(flag);
-        ownedStates = new SimpleObjectProperty<>(new ArrayList<State>());
-        coreStates = new SimpleObjectProperty<>(new ArrayList<State>());
+        this.defaultFlag = new SimpleObjectProperty<>(defaultFlag);
+        this.democraticFlag = new SimpleObjectProperty<>(democraticFlag);
+        this.communistFlag = new SimpleObjectProperty<>(communistFlag);
+        this.fascistFlag = new SimpleObjectProperty<>(fascistFlag);
+        this.neutralFlag = new SimpleObjectProperty<>(neutralFlag);
+        this.ownedStates = new SimpleObjectProperty<>(ownedStates);
+        this.coreStates = new SimpleObjectProperty<>(coreStates);
+    }
+
+    public Country(String tag, String name, String capital, Color color, Image flag, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
+        this(tag, name, capital, color, flag, null, null, null, null, ownedStates, coreStates);
+    }
+
+    public Image getDefaultFlag() {
+        return defaultFlag.get();
+    }
+
+    public ObjectProperty<Image> defaultFlagProperty() {
+        return defaultFlag;
+    }
+
+    public void setDefaultFlag(Image defaultFlag) {
+        this.defaultFlag.set(defaultFlag);
+    }
+
+    public Image getDemocraticFlag() {
+        return democraticFlag.get();
+    }
+
+    public ObjectProperty<Image> democraticFlagProperty() {
+        return democraticFlag;
+    }
+
+    public void setDemocraticFlag(Image democraticFlag) {
+        this.democraticFlag.set(democraticFlag);
+    }
+
+    public Image getCommunistFlag() {
+        return communistFlag.get();
+    }
+
+    public ObjectProperty<Image> communistFlagProperty() {
+        return communistFlag;
+    }
+
+    public void setCommunistFlag(Image communistFlag) {
+        this.communistFlag.set(communistFlag);
+    }
+
+    public Image getFascistFlag() {
+        return fascistFlag.get();
+    }
+
+    public ObjectProperty<Image> fascistFlagProperty() {
+        return fascistFlag;
+    }
+
+    public void setFascistFlag(Image fascistFlag) {
+        this.fascistFlag.set(fascistFlag);
+    }
+
+    public Image getNeutralFlag() {
+        return neutralFlag.get();
+    }
+
+    public ObjectProperty<Image> neutralFlagProperty() {
+        return neutralFlag;
+    }
+
+    public void setNeutralFlag(Image neutralFlag) {
+        this.neutralFlag.set(neutralFlag);
     }
 
     public String getTag() {
@@ -55,12 +130,16 @@ public class Country {
         this.name.set(name);
     }
 
-    public int getCapitalID() {
+    public String getCapitalID() {
+        return capitalID.get();
+    }
+
+    public StringProperty capitalIDProperty() {
         return capitalID;
     }
 
-    public void setCapitalID(int capitalID) {
-        this.capitalID = capitalID;
+    public void setCapitalID(String capitalID) {
+        this.capitalID.set(capitalID);
     }
 
     public Color getColor() {
@@ -73,18 +152,6 @@ public class Country {
 
     public void setColor(Color color) {
         this.color.set(color);
-    }
-
-    public Image getFlag() {
-        return flag.get();
-    }
-
-    public ObjectProperty<Image> flagProperty() {
-        return flag;
-    }
-
-    public void setFlag(Image flag) {
-        this.flag.set(flag);
     }
 
     public ArrayList<State> getOwnedStates() {
@@ -109,5 +176,16 @@ public class Country {
 
     public void setCoreStates(ArrayList<State> coreStates) {
         this.coreStates.set(coreStates);
+    }
+
+    @Override
+    public String toString() {
+        return getName();
+    }
+
+
+    @Override
+    public int compareTo(Country o) {
+        return this.getName().compareTo(o.getName());
     }
 }

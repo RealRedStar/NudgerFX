@@ -1,21 +1,14 @@
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-import javax.swing.text.StyledEditorKit;
 import java.io.IOException;
-import java.util.ArrayList;
 
 public class AddNewCountryWindow extends Stage {
 
     private static AddNewCountryWindowController controller;
+
+    private static AddNewCountryWindow instance = null;
 
     public AddNewCountryWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(AddNewCountryWindow.class.getResource("AddNewCountryWindow.fxml"));
@@ -26,12 +19,17 @@ public class AddNewCountryWindow extends Stage {
         this.setMinWidth(820);
         controller = fxmlLoader.getController();
         controller.reloadStates(false);
+        controller.reloadCountries();
         controller.initTable();
         controller.bindComponents();
+        instance = this;
     }
 
     public static AddNewCountryWindowController getController() {
         return controller;
     }
 
+    public static AddNewCountryWindow getInstance() {
+        return instance;
+    }
 }

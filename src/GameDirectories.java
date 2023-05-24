@@ -4,7 +4,6 @@ import javax.swing.filechooser.FileSystemView;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
 
 public class GameDirectories {
     private String gamePath;

@@ -1,23 +1,46 @@
+import CustomComponents.FlagChooser;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.*;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Hashtable;
 import java.util.List;
 
 public class AddNewCountryWindowController {
+
+    @FXML
+    public Button flagBtn;
+
+    @FXML
+    public ImageView flagView;
+
+    @FXML
+    public ComboBox<Country> presetComboBox;
+
+    @FXML
+    public Label presetLabel;
+
+    public CustomComponents.FlagChooser flagChooser;
 
     @FXML
     private Button cancelButton;
@@ -36,9 +59,6 @@ public class AddNewCountryWindowController {
 
     @FXML
     private TableColumn<State, String> fileColumn;
-
-    @FXML
-    private Button flag;
 
     @FXML
     private TableColumn<State, Integer> idColumn;
@@ -61,33 +81,59 @@ public class AddNewCountryWindowController {
     @FXML
     private TextField tagTXT;
 
-    public String getTagTXT() {
-        return tagTXT.getText();
-    }
-
     Country country;
 
-    private GameDirectories directories;
+    private final GameDirectories directories;
 
-    private ArrayList<State> ownedStates;
+    private static ObservableList<State> allOwnedStates;
 
-    private ArrayList<State> coreStates;
+    private static ObservableList<State> workDirOwnedStates;
+
+    private static Hashtable<String, ArrayList<State>> countriesOwnedStates;
+
+    private static Hashtable<String, ArrayList<State>> countriesCoreStates;
+
+    private static ObservableList<Country> countries;
+
 
     public AddNewCountryWindowController() {
         directories = GameDirectories.getInstance();
-        ownedStates = new ArrayList<>();
-        coreStates = new ArrayList<>();
-        country = new Country();
+        countriesOwnedStates = new Hashtable<>();
+        countriesCoreStates = new Hashtable<>();
     }
 
+    public void initComboBox() {
+        if (presetComboBox != null) {
+            presetComboBox.getItems().add(new Country());
+        }
+    }
+
+
     public void bindComponents() {
+        Country selectedCountry = new Country();
+        if (presetComboBox != null) {
+            if (presetComboBox.getValue() != null) {
+                selectedCountry = presetComboBox.getValue();
+            } else {
+                selectedCountry = presetComboBox.getItems().get(0);
+            }
+        }
+
+        country = new Country(selectedCountry.getTag(), selectedCountry.getName(), selectedCountry.getCapitalID(), selectedCountry.getColor(), selectedCountry.getDefaultFlag());
+
         tagTXT.textProperty().bindBidirectional(country.tagProperty());
         nameTXT.textProperty().bindBidirectional(country.nameProperty());
+        capitalTXT.textProperty().bindBidirectional(country.capitalIDProperty());
         colorNation.valueProperty().bindBidirectional(country.colorProperty());
+        flagChooser.getDefaultFlagView().imageProperty().bindBidirectional(country.defaultFlagProperty());
+        flagChooser.getCommunistFlagView().imageProperty().bindBidirectional(country.communistFlagProperty());
+        flagChooser.getDemocraticFlagView().imageProperty().bindBidirectional(country.democraticFlagProperty());
+        flagChooser.getFascistFlagView().imageProperty().bindBidirectional(country.fascistFlagProperty());
+        flagChooser.getNeutralFlagView().imageProperty().bindBidirectional(country.neutralFlagProperty());
     }
 
     public void addStateOwned(State state) {
-        if (!ownedStates.contains(state)) {
+        if (!country.getOwnedStates().contains(state)) {
             country.getOwnedStates().add(state);
         }
     }
@@ -97,7 +143,7 @@ public class AddNewCountryWindowController {
     }
 
     public void addStateCore(State state) {
-        if (!coreStates.contains(state)) {
+        if (!country.getCoreStates().contains(state)) {
             country.getCoreStates().add(state);
         }
     }
@@ -106,18 +152,11 @@ public class AddNewCountryWindowController {
         country.getCoreStates().remove(state);
     }
 
-//    public ArrayList<State> getOwnedStates() {
-//        return ownedStates;
-//    }
-//
-//    public ArrayList<State> getCoreStates() {
-//        return coreStates;
-//    }
 
     void initTable() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         stateColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        fileColumn.setCellValueFactory(new PropertyValueFactory<>("fileName"));
+        fileColumn.setCellValueFactory(new PropertyValueFactory<>("fileDirectory"));
         ownerColumn.setCellValueFactory(new PropertyValueFactory<>("owner"));
         ownerColumn.setCellFactory(column -> {
             OwnerTableCell cell = new OwnerTableCell();
@@ -136,44 +175,67 @@ public class AddNewCountryWindowController {
         statesTableView.sort();
     }
 
-    void reloadStates(boolean showOnlyExisting) {
+    void reloadStates(boolean showOnlyFromWorkDir) {
         ObservableList<State> states = FXCollections.observableArrayList();
-        File[] files = new File(directories.getModDirPath() + "\\history\\states").listFiles();
-        if (files != null && files.length > 0) {
-            for (File file : files) {
-                int stateId = getId(file);
-                String stateName = getName(stateId, false);
-                String owner = getOwner(file);
-                ArrayList<String> cores = getCores(file);
-                State state = new State(stateId, stateName, file, owner, cores);
-                states.add(state);
-            }
-        }
-        files = new File(directories.getWorkingDirPath() + "\\history\\states").listFiles();
-        if (files != null && files.length > 0) {
-            for (File file : files) {
-                int stateId = getId(file);
-                String stateName = getName(stateId, false);
-                String owner = getOwner(file);
-                ArrayList<String> cores = getCores(file);
-                State state = new State(stateId, stateName, file, owner, cores);
-                if (!states.contains(state))
-                    states.add(state);
-            }
-        }
-        if (!showOnlyExisting) {
-            files = new File(directories.getGamePath() + "\\history\\states").listFiles();
+
+        if (workDirOwnedStates == null) {
+            workDirOwnedStates = FXCollections.observableArrayList();
+
+            File[] files = new File(directories.getWorkingDirPath() + "\\history\\states").listFiles();
             if (files != null && files.length > 0) {
                 for (File file : files) {
                     int stateId = getId(file);
-                    String stateName = getName(stateId, false);
-                    String owner = getOwner(file);
-                    ArrayList<String> cores = getCores(file);
+                    String stateName = getStateName(stateId, false);
+                    String owner = getStateOwner(file);
+                    ArrayList<String> cores = getStateCores(file);
                     State state = new State(stateId, stateName, file, owner, cores);
-                    if (!states.contains(state))
-                        states.add(state);
+                    workDirOwnedStates.add(state);
+                    if (!countriesOwnedStates.containsKey(owner))
+                        countriesOwnedStates.put(owner, new ArrayList<>());
+
+                    countriesOwnedStates.get(owner).add(state);
+
+                    for (String core : cores) {
+                        if (!countriesCoreStates.containsKey(core))
+                            countriesCoreStates.put(core, new ArrayList<>());
+                        countriesCoreStates.get(core).add(state);
+                    }
                 }
             }
+        }
+
+        states.addAll(workDirOwnedStates);
+
+
+        if (!showOnlyFromWorkDir) {
+            if (allOwnedStates == null) {
+                allOwnedStates = FXCollections.observableArrayList();
+
+                File[] files = new File(directories.getGamePath() + "\\history\\states").listFiles();
+                if (files != null && files.length > 0) {
+                    for (File file : files) {
+                        int stateId = getId(file);
+                        String stateName = getStateName(stateId, false);
+                        String owner = getStateOwner(file);
+                        ArrayList<String> cores = getStateCores(file);
+                        State state = new State(stateId, stateName, file, owner, cores);
+                        if (!workDirOwnedStates.contains(state))
+                            allOwnedStates.add(state);
+
+                        if (!countriesOwnedStates.containsKey(owner))
+                            countriesOwnedStates.put(owner, new ArrayList<>());
+
+                        countriesOwnedStates.get(owner).add(state);
+
+                        for (String core : cores) {
+                            if (!countriesCoreStates.containsKey(core))
+                                countriesCoreStates.put(core, new ArrayList<>());
+                            countriesCoreStates.get(core).add(state);
+                        }
+                    }
+                }
+            }
+            states.addAll(allOwnedStates);
         }
 
         statesTableView.setItems(states);
@@ -182,21 +244,180 @@ public class AddNewCountryWindowController {
         statesTableView.sort();
     }
 
+    public void reloadCountries() {
+        if (countries == null) {
+            countries = FXCollections.observableArrayList();
+
+            File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
+            if (files != null && files.length > 0) {
+                for (File file : files) {
+                    String tag = file.getName().split(" - ")[0];
+                    String name = file.getName().split(" - ")[1].split("\\.")[0];
+                    String capital = getCountryCapital(file);
+                    Color color = getCountryColor(getCountryPath(tag));
+                    ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
+                    ArrayList<State> coreStates = countriesCoreStates.get(tag);
+                    Country country = new Country(tag, name, capital, color, null, ownedStates, coreStates);
+                    countries.add(country);
+                }
+            }
+
+            files = new File(directories.getGamePath() + "\\history\\countries").listFiles();
+            if (files != null && files.length > 0) {
+                for (File file : files) {
+                    String tag = file.getName().split(" - ")[0];
+                    String name = file.getName().split(" - ")[1].split("\\.")[0];
+                    String capital = getCountryCapital(file);
+                    Color color = getCountryColor(getCountryPath(tag));
+                    ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
+                    ArrayList<State> coreStates = countriesCoreStates.get(tag);
+                    Country country = new Country(tag, name, capital, color, null, ownedStates, coreStates);
+                    if (!countries.contains(country))
+                        countries.add(country);
+                }
+            }
+        }
+
+        presetComboBox.setItems(countries);
+        presetComboBox.getItems().add(new Country());
+        presetComboBox.getItems().sort(Comparator.naturalOrder());
+    }
+
+    private String getCountryPath(String tag) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains(tag)) {
+                    line = line.split("\"")[1];
+                    line = line.split("/")[1];
+                    return directories.getGamePath() + "\\common\\countries\\" + line;
+                }
+                line = reader.readLine();
+            }
+            reader.close();
+
+            reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\01_countries.txt"));
+
+            line = reader.readLine();
+            while (line != null) {
+                if (line.contains(tag)) {
+                    line = line.split("\"")[1];
+                    line = line.split("/")[1];
+                    return directories.getGamePath() + "\\common\\countries\\" + line;
+                }
+                line = reader.readLine();
+            }
+
+            reader.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"))) {
+            try {
+                BufferedReader reader = new BufferedReader(new FileReader(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+
+                String line = reader.readLine();
+                while (line != null) {
+                    if (line.contains(tag)) {
+                        line = line.split("\"")[1];
+                        line = line.split("/")[1];
+                        return directories.getWorkingDirPath() + "\\common\\countries\\" + line;
+                    }
+                    line = reader.readLine();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return "";
+    }
+
+//    private Color getCountryColor(String tag, String name) {
+//        try {
+//            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\countries\\" + name + ".txt"));
+//
+//            String line = reader.readLine();
+//            while (line != null) {
+//                if (line.contains("color")) {
+//                    line = line.substring(line.indexOf("{") + 1, line.indexOf("}")).trim();
+//                    String[] colors = line.split("\\s+");
+//                    Color color = Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
+//                    return color;
+//                }
+//                line = reader.readLine();
+//            }
+//
+//
+//        } catch (FileNotFoundException e) {
+//            return getCountryColor(getCountryPath(tag));
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+//
+//        return null;
+//    }
+
+    private Color getCountryColor(String path) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(path));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains("color")) {
+                    line = line.substring(line.indexOf("{") + 1, line.indexOf("}")).trim();
+                    String[] colors = line.split("\\s+");
+                    Color color = Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
+                    return color;
+                }
+                line = reader.readLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    private String getCountryCapital(File file) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(file));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains("capital=") || line.contains("capital =")) {
+                    if (line.contains("capital")) {
+                        return line.replaceAll("\\s", "").split("=")[1].split("#")[0];
+                    }
+                }
+                line = reader.readLine();
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return "";
+    }
+
     private void saveStates() {
         try {
-            String path = directories.getWorkingDirPath();
-            if (!Files.exists(Path.of(path + "\\history"))) {
-                Files.createDirectory(Path.of(path + "\\history"));
-            }
+//            if (!Files.exists(Path.of(path + "\\history"))) {
+//                Files.createDirectory(Path.of(path + "\\history"));
+//            }
+//
+//            if (!Files.exists(Path.of(path + "\\history\\states"))) {
+//                Files.createDirectory(Path.of(path + "\\history\\states"));
+//            }
 
-            if (!Files.exists(Path.of(path + "\\history\\states"))) {
-                Files.createDirectory(Path.of(path + "\\history\\states"));
-            }
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\history\\states"));
 
-            path = directories.getWorkingDirPath() + "\\history\\states";
+            String path = directories.getWorkingDirPath() + "\\history\\states";
 
             for (State state : country.getOwnedStates()) {
-                File newState = new File(path + "\\" + state.getFileName());
+                File newState = new File(path + "\\" + state.getFile().getName());
                 BufferedWriter writer;
                 List<String> lines;
                 if (newState.exists()) {
@@ -206,6 +427,13 @@ public class AddNewCountryWindowController {
                 }
 
                 writer = new BufferedWriter(new FileWriter(newState));
+
+
+                boolean alreadyCored = false;
+
+                if (lines.contains("add_core_of = " + tagTXT.getText())) {
+                    alreadyCored = true;
+                }
 
                 boolean foundHistoryTag = false;
                 boolean insideHistoryGap = false;
@@ -221,7 +449,7 @@ public class AddNewCountryWindowController {
 
                         if (insideHistoryGap) {
                             writer.append("owner = ").append(tagTXT.getText()).append("\n");
-                            if (country.getCoreStates().contains(state)) {
+                            if (country.getCoreStates().contains(state) && !alreadyCored) {
                                 writer.append("add_core_of = ").append(tagTXT.getText()).append("\n");
                             }
                             insideHistoryGap = false;
@@ -239,7 +467,7 @@ public class AddNewCountryWindowController {
         }
     }
 
-    private ArrayList<String> getCores(File file) {
+    private ArrayList<String> getStateCores(File file) {
         ArrayList<String> cores = new ArrayList<>();
 
         try {
@@ -258,7 +486,7 @@ public class AddNewCountryWindowController {
 
     }
 
-    private String getOwner(File file) {
+    private String getStateOwner(File file) {
         try {
             BufferedReader bf = new BufferedReader(new FileReader(file));
             String line = bf.readLine();
@@ -296,7 +524,7 @@ public class AddNewCountryWindowController {
         return -1;
     }
 
-    private String getName(int id, boolean fromWorkingDirectory) {
+    private String getStateName(int id, boolean fromWorkingDirectory) {
         try {
             BufferedReader bf;
             if (!fromWorkingDirectory)
@@ -323,6 +551,50 @@ public class AddNewCountryWindowController {
         if (validateData()) {
             saveStates();
             createCountry();
+            saveFlag();
+        }
+    }
+
+    private void getCountryFlag() {
+
+    }
+
+    private void saveFlag() {
+        if (country.getDefaultFlag() == null)
+            return;
+
+        try {
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags"));
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium"));
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small"));
+
+            BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
+            BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+            BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+            BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+
+            Graphics2D g = bigFlag.createGraphics();
+            g.drawImage(flag, 0, 0, 82, 52, null);
+            g.dispose();
+
+            g = mediumFlag.createGraphics();
+            g.drawImage(flag, 0, 0, 41, 26, null);
+            g.dispose();
+
+            g = smallFlag.createGraphics();
+            g.drawImage(flag, 0, 0, 10, 7, null);
+            g.dispose();
+
+            File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + ".tga");
+            File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + ".tga");
+            File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + ".tga");
+
+            ImageIO.write(bigFlag, "TGA", bigFlagFile);
+            ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+            ImageIO.write(smallFlag, "TGA", smallFlagFile);
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -358,8 +630,8 @@ public class AddNewCountryWindowController {
 
             if (!capitalTXT.getText().equals("")) {
                 bf.append("capital = ").append(capitalTXT.getText()).append("\n");
-                bf.append("set_research_slots = 4");
             }
+            bf.append("set_research_slots = 4").append("\n");
             bf.close();
 
         } catch (IOException e) {
@@ -400,13 +672,12 @@ public class AddNewCountryWindowController {
             return false;
 
 
-
         return true;
     }
 
     @FXML
     void cancel(ActionEvent event) {
-
+        AddNewCountryWindow.getInstance().close();
     }
 
     @FXML
@@ -416,7 +687,19 @@ public class AddNewCountryWindowController {
 
     @FXML
     void changeFlag(ActionEvent event) {
-
+        System.out.println("here");
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("obrázky", "*.BMP", "*.JPEG", "*.PNG"));
+        try {
+            File imageFile = fileChooser.showOpenDialog(null);
+            if (imageFile != null) {
+                BufferedImage bfImage = ImageIO.read(imageFile);
+                Image image = SwingFXUtils.toFXImage(bfImage, null);
+                flagView.setImage(image);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
