@@ -1,4 +1,3 @@
-import CustomComponents.FlagChooser;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingFXUtils;
@@ -119,7 +118,9 @@ public class AddNewCountryWindowController {
             }
         }
 
-        country = new Country(selectedCountry.getTag(), selectedCountry.getName(), selectedCountry.getCapitalID(), selectedCountry.getColor(), selectedCountry.getDefaultFlag());
+        country = new Country(selectedCountry.getTag(), selectedCountry.getName(), selectedCountry.getCapitalID(), selectedCountry.getColor(),
+                selectedCountry.getDefaultFlag(), selectedCountry.getDemocraticFlag(), selectedCountry.getCommunistFlag(), selectedCountry.getFascistFlag(), selectedCountry.getNeutralFlag(),
+                selectedCountry.getOwnedStates(), selectedCountry.getCoreStates());
 
         tagTXT.textProperty().bindBidirectional(country.tagProperty());
         nameTXT.textProperty().bindBidirectional(country.nameProperty());
@@ -247,6 +248,7 @@ public class AddNewCountryWindowController {
     public void reloadCountries() {
         if (countries == null) {
             countries = FXCollections.observableArrayList();
+            countries.add(new Country());
 
             File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
             if (files != null && files.length > 0) {
@@ -257,7 +259,12 @@ public class AddNewCountryWindowController {
                     Color color = getCountryColor(getCountryPath(tag));
                     ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
                     ArrayList<State> coreStates = countriesCoreStates.get(tag);
-                    Country country = new Country(tag, name, capital, color, null, ownedStates, coreStates);
+                    Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
+                    Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
+                    Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
+                    Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
+                    Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                    Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
                     countries.add(country);
                 }
             }
@@ -271,7 +278,12 @@ public class AddNewCountryWindowController {
                     Color color = getCountryColor(getCountryPath(tag));
                     ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
                     ArrayList<State> coreStates = countriesCoreStates.get(tag);
-                    Country country = new Country(tag, name, capital, color, null, ownedStates, coreStates);
+                    Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
+                    Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
+                    Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
+                    Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
+                    Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                    Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
                     if (!countries.contains(country))
                         countries.add(country);
                 }
@@ -279,7 +291,6 @@ public class AddNewCountryWindowController {
         }
 
         presetComboBox.setItems(countries);
-        presetComboBox.getItems().add(new Country());
         presetComboBox.getItems().sort(Comparator.naturalOrder());
     }
 
@@ -555,8 +566,48 @@ public class AddNewCountryWindowController {
         }
     }
 
-    private void getCountryFlag() {
+    private Image getCountryFlag(String tag, Country.FlagTypes flagType) {
+        Image flag;
+        try {
+            File fileFromWorkDir = null;
+            File fileFromGameDir = null;
+            switch (flagType) {
+                case DEFAULT -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + ".tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + ".tga");
+                }
+                case DEMOCRATIC -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
+                }
+                case COMMUNIST -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_communism.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_communism.tga");
+                }
+                case FASCIST -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
+                }
+                case NEUTRAL -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
+                }
+            }
 
+            if (fileFromWorkDir.exists()) {
+                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromWorkDir), null);
+                return flag;
+            }
+
+            if (fileFromGameDir.exists()) {
+                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromGameDir), null);
+                return flag;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     private void saveFlag() {

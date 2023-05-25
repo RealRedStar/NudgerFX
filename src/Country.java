@@ -188,4 +188,8 @@ public class Country implements Comparable<Country> {
     public int compareTo(Country o) {
         return this.getName().compareTo(o.getName());
     }
+
+    public enum FlagTypes {
+        DEFAULT, DEMOCRATIC, COMMUNIST, FASCIST, NEUTRAL
+    }
 }
