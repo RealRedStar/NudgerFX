@@ -1,12 +1,14 @@
 package CustomComponents;
 
 import javafx.embed.swing.SwingFXUtils;
+import javafx.geometry.HPos;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -15,10 +17,12 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 
-public class FlagChooser extends HBox {
+public class FlagChooser extends GridPane {
 
     public enum typeOfFlagView {
         DEFAULT, DEMOCRATIC, COMMUNIST, FASCIST, NEUTRAL
@@ -51,11 +55,12 @@ public class FlagChooser extends HBox {
     }
 
     public FlagChooser() {
-        this.setSpacing(10);
-        Button addToAll = new Button(">");
-        addToAll.setOnAction(event -> addToAll());
-        this.setAlignment(Pos.CENTER);
-        this.getChildren().addAll(getDefaultFlagComponents(), addToAll, getDemocraticFlagComponents(), getCommunistFlagComponents(), getFascistFlagComponents(), getNeutralFlagComponents());
+        this.setHgap(10);
+        getDefaultFlagComponents();
+        getDemocraticFlagComponents();
+        getCommunistFlagComponents();
+        getFascistFlagComponents();
+        getNeutralFlagComponents();
     }
 
     private void addToAll() {
@@ -65,9 +70,7 @@ public class FlagChooser extends HBox {
         neutralFlagView.setImage(defaultFlagView.getImage());
     }
 
-    private Node getDefaultFlagComponents() {
-        VBox vBox = new VBox();
-        vBox.setAlignment(Pos.CENTER);
+    private void getDefaultFlagComponents() {
         Label label = new Label("Výchozí:");
         defaultFlagView = new ImageView();
         defaultFlagView.setFitWidth(82);
@@ -80,13 +83,15 @@ public class FlagChooser extends HBox {
         });
         defaultFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEFAULT));
         defaultFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
-        vBox.getChildren().addAll(label, defaultFlagView);
-        return vBox;
+        Button addToAll = new Button(">");
+        addToAll.setOnAction(event -> addToAll());
+        this.add(label, 0, 0);
+        this.add(defaultFlagView, 0, 1);
+        GridPane.setHalignment(label, HPos.CENTER);
+        this.add(addToAll, 1, 1);
     }
 
-    private Node getDemocraticFlagComponents() {
-        VBox vBox = new VBox();
-        vBox.setAlignment(Pos.CENTER);
+    private void getDemocraticFlagComponents() {
         Label label = new Label("Demokracie:");
         democraticFlagView = new ImageView();
         democraticFlagView.setFitWidth(82);
@@ -99,11 +104,12 @@ public class FlagChooser extends HBox {
         });
         democraticFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEMOCRATIC));
         democraticFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
-        vBox.getChildren().addAll(label, democraticFlagView);
-        return vBox;
+        this.add(label, 2, 0);
+        GridPane.setHalignment(label, HPos.CENTER);
+        this.add(democraticFlagView, 2, 1);
     }
 
-    private Node getCommunistFlagComponents() {
+    private void getCommunistFlagComponents() {
         VBox vBox = new VBox();
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Komunismus:");
@@ -118,11 +124,12 @@ public class FlagChooser extends HBox {
         });
         communistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.COMMUNIST));
         communistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
-        vBox.getChildren().addAll(label, communistFlagView);
-        return vBox;
+        this.add(label, 3, 0);
+        GridPane.setHalignment(label, HPos.CENTER);
+        this.add(communistFlagView, 3, 1);
     }
 
-    private Node getFascistFlagComponents() {
+    private void getFascistFlagComponents() {
         VBox vBox = new VBox();
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Fašismus:");
@@ -137,11 +144,12 @@ public class FlagChooser extends HBox {
         });
         fascistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.FASCIST));
         fascistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
-        vBox.getChildren().addAll(label, fascistFlagView);
-        return vBox;
+        this.add(label, 4, 0);
+        GridPane.setHalignment(label, HPos.CENTER);
+        this.add(fascistFlagView, 4, 1);
     }
 
-    private Node getNeutralFlagComponents() {
+    private void getNeutralFlagComponents() {
         VBox vBox = new VBox();
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Neutralita:");
@@ -156,8 +164,9 @@ public class FlagChooser extends HBox {
         });
         neutralFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.NEUTRAL));
         neutralFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
-        vBox.getChildren().addAll(label, neutralFlagView);
-        return vBox;
+        this.add(label, 5, 0);
+        GridPane.setHalignment(label, HPos.CENTER);
+        this.add(neutralFlagView, 5, 1);
     }
 
     private void changeFlag(typeOfFlagView indexOfFlagViewer) {

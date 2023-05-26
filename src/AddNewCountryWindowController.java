@@ -20,9 +20,7 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Hashtable;
+import java.util.*;
 import java.util.List;
 
 public class AddNewCountryWindowController {
@@ -692,19 +690,52 @@ public class AddNewCountryWindowController {
 
     private boolean validateData() {
         /* Kontrola, zda Tag obsahuje přesně 3 znaky a zda není prázdný */
-        if (tagTXT.getText().equals("") || tagTXT.getText().length() != 3)
+        if (!tagTXT.getText().matches("^[a-zA-Z]{3}$")) {
+            Alert wrongTag = new Alert(Alert.AlertType.WARNING);
+            wrongTag.setTitle("Špatně formátovaný tag");
+            wrongTag.setHeaderText("Tag nesplňuje požadavky");
+            wrongTag.setContentText("Tag se musí skládat ze 3 písmen a nesmí obsahovat žádné číslice, a nebo speciální znaky!");
+            wrongTag.showAndWait();
             return false;
+        }
+
+        /* Kontrola, zda daná země s tímto tagem neexistuje, pokud ano, je o tom uživatel obeznámen */
+        for (Country country : countries) {
+            if (Objects.equals(country.getTag(), tagTXT.getText())) {
+                Alert similarTag = new Alert(Alert.AlertType.CONFIRMATION);
+                similarTag.setTitle("Národ s daným tagem již existuje");
+                similarTag.setHeaderText("Národ s daným tagem již existuje");
+                similarTag.setContentText("Vytvoří se nové soubory s existujícím národem v pracovním adresáři. Pokud se již národ v adresáři nachází, přepíše se. \nChcete pokračovat?");
+                Optional<ButtonType> button = similarTag.showAndWait();
+                if (button.isPresent() && button.get() != ButtonType.OK) {
+                    return false;
+                }
+                break;
+            }
+        }
+
 
         /* Kontrola, zda název nového národa není prázdný */
-        if (nameTXT.getText().equals(""))
+        if (!nameTXT.getText().matches("^[a-zA-Z]+$")) {
+            Alert wrongName = new Alert(Alert.AlertType.WARNING);
+            wrongName.setTitle("Špatně formátovaný název národa");
+            wrongName.setHeaderText("Název nesplňuje požadavky");
+            wrongName.setContentText("Název se musí skládat pouze z velkých a malých písmen a nesmí být prázdný!");
+            wrongName.showAndWait();
             return false;
+        }
 
         /* Zkontroluje se, zda uživatel zadal ID státu, ze kterého bude potom vybráno hlavní město. Dále se provede kontrola, zda daný národ obsahuje takový stát */
         if (!capitalTXT.getText().equals("")) {
             /* Kontrola, zda je v TextFieldu pouze a jenom číslo (očekává se ID státu) */
-            if (!capitalTXT.getText().matches("^[0-9]+$"))
+            if (!capitalTXT.getText().matches("^[0-9]+$")) {
+                Alert wrongCapital = new Alert(Alert.AlertType.WARNING);
+                wrongCapital.setTitle("Špatně formátovaný ID hlavního města");
+                wrongCapital.setHeaderText("ID hlavního města nesplňuje požadavky");
+                wrongCapital.setContentText("ID musí být celočíselný údaj indikující číslo státu, který bude použit jako hlavní město národa!");
+                wrongCapital.showAndWait();
                 return false;
-
+            }
             /* Nyní se provede kontrola, zda nový národ vlastní stát s daným ID. */
             boolean found = false;
             for (State state : country.getOwnedStates()) {
@@ -714,14 +745,25 @@ public class AddNewCountryWindowController {
                 }
             }
 
-            if (!found)
+            if (!found) {
+                Alert capitalNotFound = new Alert(Alert.AlertType.WARNING);
+                capitalNotFound.setTitle("Národ vybraný stát nevlastní");
+                capitalNotFound.setHeaderText("Národ vybraný stát nevlastní");
+                capitalNotFound.setContentText("Národ nevlastní stát dle vybraného ID, nebo stát s vybraným ID neexistuje!");
+                capitalNotFound.showAndWait();
                 return false;
+            }
         }
 
         /* Kontrola, zda barva náhodou není null */
-        if (colorNation.getValue() == null)
+        if (colorNation.getValue() == null) {
+            Alert wrongColor = new Alert(Alert.AlertType.WARNING);
+            wrongColor.setTitle("Nesprávná barva");
+            wrongColor.setHeaderText("Nesprávná barva");
+            wrongColor.setContentText("Barva nesmí být prázdná!");
+            wrongColor.showAndWait();
             return false;
-
+        }
 
         return true;
     }
