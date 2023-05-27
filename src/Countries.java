@@ -1,0 +1,359 @@
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
+
+import javax.imageio.ImageIO;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Countries {
+    private static ObservableList<Country> gameCountries;
+    private static ObservableList<Country> workCountries;
+    private static ObservableList<String> gameTags;
+    private static final GameDirectories directories = GameDirectories.getInstance();
+
+    public static void reloadGameCountries() {
+        if (gameCountries != null) {
+            return;
+        }
+
+        gameCountries = FXCollections.observableArrayList();
+
+        File[] files = new File(directories.getGamePath() + "\\history\\countries").listFiles();
+        if (files != null && files.length > 0) {
+            for (File file : files) {
+                String tag = file.getName().split(" - ")[0];
+                String name = file.getName().split(" - ")[1].split("\\.")[0];
+                String capital = getCountryCapital(file);
+                Color color = getCountryColor(getCountryPath(tag));
+                ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
+                ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
+                Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
+                Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
+                Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
+                Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
+                Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
+                gameCountries.add(country);
+            }
+        }
+    }
+
+    public static void reloadTags() {
+        if (gameTags != null) {
+            return;
+        }
+
+        gameTags = FXCollections.observableArrayList();
+
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
+
+            String line = reader.readLine();
+            while (line != null) {
+                gameTags.add(line.split(" =")[0]);
+                line = reader.readLine();
+            }
+            reader.close();
+
+            reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\01_countries.txt"));
+
+            line = reader.readLine();
+            while (line != null) {
+                gameTags.add(line.split(" =")[0]);
+                line = reader.readLine();
+            }
+            reader.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    public static ObservableList<String> getGameTags() {
+        return gameTags;
+    }
+
+    public static void reloadWorkCountries() {
+        if (workCountries != null) {
+            return;
+        }
+
+        workCountries = FXCollections.observableArrayList();
+
+        File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
+        if (files != null && files.length > 0) {
+            for (File file : files) {
+                String tag = file.getName().split(" - ")[0];
+                String name = file.getName().split(" - ")[1].split("\\.")[0];
+                String capital = getCountryCapital(file);
+                Color color = getCountryColor(getCountryPath(tag));
+                ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
+                ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
+                Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
+                Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
+                Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
+                Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
+                Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
+                workCountries.add(country);
+            }
+        }
+    }
+
+
+
+    public static Image getCountryFlag(String tag, Country.FlagTypes flagType) {
+        Image flag;
+        try {
+            File fileFromWorkDir = null;
+            File fileFromGameDir = null;
+            switch (flagType) {
+                case DEFAULT -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + ".tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + ".tga");
+                }
+                case DEMOCRATIC -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
+                }
+                case COMMUNIST -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_communism.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_communism.tga");
+                }
+                case FASCIST -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
+                }
+                case NEUTRAL -> {
+                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
+                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
+                }
+            }
+
+            if (fileFromWorkDir.exists()) {
+                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromWorkDir), null);
+                return flag;
+            }
+
+            if (fileFromGameDir.exists()) {
+                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromGameDir), null);
+                return flag;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public static String getCountryCapital(File file) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(file));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains("capital=") || line.contains("capital =")) {
+                    if (line.contains("capital")) {
+                        return line.replaceAll("\\s", "").split("=")[1].split("#")[0];
+                    }
+                }
+                line = reader.readLine();
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return "";
+    }
+
+    public static Color getCountryColor(String path) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(path));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains("color")) {
+                    line = line.substring(line.indexOf("{") + 1, line.indexOf("}")).trim();
+                    String[] colors = line.split("\\s+");
+                    Color color = Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
+                    return color;
+                }
+                line = reader.readLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    public static String getCountryPath(String tag) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
+
+            String line = reader.readLine();
+            while (line != null) {
+                if (line.contains(tag)) {
+                    line = line.split("\"")[1];
+                    line = line.split("/")[1];
+                    return directories.getGamePath() + "\\common\\countries\\" + line;
+                }
+                line = reader.readLine();
+            }
+            reader.close();
+
+            reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\01_countries.txt"));
+
+            line = reader.readLine();
+            while (line != null) {
+                if (line.contains(tag)) {
+                    line = line.split("\"")[1];
+                    line = line.split("/")[1];
+                    return directories.getGamePath() + "\\common\\countries\\" + line;
+                }
+                line = reader.readLine();
+            }
+
+            reader.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"))) {
+            try {
+                BufferedReader reader = new BufferedReader(new FileReader(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+
+                String line = reader.readLine();
+                while (line != null) {
+                    if (line.contains(tag)) {
+                        line = line.split("\"")[1];
+                        line = line.split("/")[1];
+                        return directories.getWorkingDirPath() + "\\common\\countries\\" + line;
+                    }
+                    line = reader.readLine();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return "";
+    }
+
+    public static ObservableList<Country> getAllCountries() {
+        ObservableList<Country> allCountries = FXCollections.observableArrayList();
+        allCountries.addAll(workCountries);
+        allCountries.addAll(gameCountries);
+        return allCountries;
+    }
+
+    public static ObservableList<Country> getAllUniqueCountries() {
+        ObservableList<Country> allCountries = FXCollections.observableArrayList();
+        allCountries.addAll(workCountries);
+        for (Country country : gameCountries) {
+            if (!allCountries.contains(country)) {
+                allCountries.add(country);
+            }
+        }
+        return allCountries;
+    }
+
+    public static ObservableList<Country> getGameCountries() {
+        return gameCountries;
+    }
+
+    public static ObservableList<Country> getWorkCountries() {
+        return workCountries;
+    }
+
+    public static void remove(Country toBeRemoved) {
+        try {
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\" + toBeRemoved.getName() + ".txt"));
+
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + toBeRemoved.getTag() + " - " + toBeRemoved.getName() + ".txt"));
+
+            removeTagFromColors(toBeRemoved.getTag());
+            removeFromTagFile(toBeRemoved.getTag());
+
+            for (State state : toBeRemoved.getOwnedStates()) {
+                String name = state.getFile().getName();
+                Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\history\\states\\" + name));
+            }
+
+            for (State state : toBeRemoved.getCoreStates()) {
+                String name = state.getFile().getName();
+                Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\history\\states" + name));
+            }
+
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\" + toBeRemoved.getTag() + ".tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\" + toBeRemoved.getTag() + "_democratic.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\" + toBeRemoved.getTag() + "_communism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\" + toBeRemoved.getTag() + "_fascism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\" + toBeRemoved.getTag() + "_neutrality.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + toBeRemoved.getTag() + ".tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + toBeRemoved.getTag() + "_democratic.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + toBeRemoved.getTag() + "_communism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + toBeRemoved.getTag() + "_fascism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + toBeRemoved.getTag() + "_neutrality.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + ".tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_democratic.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_communism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_fascism.tga"));
+            Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_neutrality.tga"));
+
+            getWorkCountries().remove(toBeRemoved);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void removeFromTagFile(String tag) {
+        if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt")))
+            return;
+
+        if (gameTags.contains(tag))
+            return;
+
+        try {
+            List<String> lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).equals(tag))
+                    i++;
+
+                writer.append(lines.get(i));
+            }
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void removeTagFromColors(String tag) {
+        if (!Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt")))
+            return;
+        try {
+            List<String> lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
+            Files.delete(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).equals(tag))
+                    i = i + 4;
+
+                writer.append(lines.get(i));
+            }
+
+            writer.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

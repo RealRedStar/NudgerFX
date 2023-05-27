@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -13,14 +14,19 @@
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
-          <Menu mnemonicParsing="false" text="Soubory">
+          <Menu mnemonicParsing="false" text="_Soubor">
             <items>
-              <MenuItem mnemonicParsing="false" text="Close" />
+                  <MenuItem onAction="#importFiles" text="_Importovat soubory" />
+                  <MenuItem onAction="#exportFiles" text="_Exportovat soubory" />
+              <MenuItem onAction="#exit" text="_Zavřít">
+                     <accelerator>
+                        <KeyCodeCombination alt="DOWN" code="F4" control="UP" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
             </items>
           </Menu>
-          <Menu mnemonicParsing="false" text="Pomoc">
+          <Menu text="_Pomoc">
             <items>
-              <MenuItem mnemonicParsing="false" text="Delete" />
+              <MenuItem onAction="#aboutApp" text="O _aplikaci" />
             </items>
           </Menu>
         </menus>
@@ -40,7 +46,7 @@
                </font>
             </Label>
             <Button fx:id="createCountryBtn" mnemonicParsing="false" onAction="#openNewCountryWin" prefWidth="150.0" text="Vytvořit/upravit národ" />
-            <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" text="Smazat národ" />
+            <Button fx:id="removeCountryBtn" mnemonicParsing="false" onAction="#openRemoveCountryWin" prefHeight="25.0" prefWidth="150.0" text="Smazat národ" />
             <Label text="Modifikace postav:">
                <font>
                   <Font name="System Bold" size="18.0" />

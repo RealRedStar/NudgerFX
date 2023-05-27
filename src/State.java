@@ -72,7 +72,7 @@ public class State {
 
     @Override
     public String toString() {
-        return getFileDirectory();
+        return getName();
     }
 
     @Override

@@ -17,6 +17,8 @@ public class AddNewCountryWindow extends Stage {
         this.setTitle("Vytvořit nový národ");
         this.setMinHeight(570);
         this.setMinWidth(820);
+        this.setOnCloseRequest(event -> instance = null);
+        this.setOnHiding(event -> instance = null);
         controller = fxmlLoader.getController();
         controller.reloadStates(false);
         controller.reloadCountries();

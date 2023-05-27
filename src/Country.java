@@ -6,19 +6,20 @@ import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Country implements Comparable<Country> {
-    private StringProperty tag;
-    private StringProperty name;
-    private StringProperty capitalID;
-    private ObjectProperty<Color> color;
-    private ObjectProperty<Image> defaultFlag;
-    private ObjectProperty<Image> democraticFlag;
-    private ObjectProperty<Image> communistFlag;
-    private ObjectProperty<Image> fascistFlag;
-    private ObjectProperty<Image> neutralFlag;
-    private ObjectProperty<ArrayList<State>> ownedStates;
-    private ObjectProperty<ArrayList<State>> coreStates;
+    private final StringProperty tag;
+    private final StringProperty name;
+    private final StringProperty capitalID;
+    private final ObjectProperty<Color> color;
+    private final ObjectProperty<Image> defaultFlag;
+    private final ObjectProperty<Image> democraticFlag;
+    private final ObjectProperty<Image> communistFlag;
+    private final ObjectProperty<Image> fascistFlag;
+    private final ObjectProperty<Image> neutralFlag;
+    private final ObjectProperty<ArrayList<State>> ownedStates;
+    private final ObjectProperty<ArrayList<State>> coreStates;
 
     public Country() {
         this("", "", "", null, null);
@@ -38,8 +39,8 @@ public class Country implements Comparable<Country> {
         this.communistFlag = new SimpleObjectProperty<>(communistFlag);
         this.fascistFlag = new SimpleObjectProperty<>(fascistFlag);
         this.neutralFlag = new SimpleObjectProperty<>(neutralFlag);
-        this.ownedStates = new SimpleObjectProperty<>(ownedStates);
-        this.coreStates = new SimpleObjectProperty<>(coreStates);
+        this.ownedStates = new SimpleObjectProperty<>(Objects.requireNonNullElseGet(ownedStates, ArrayList::new));
+        this.coreStates = new SimpleObjectProperty<>(Objects.requireNonNullElseGet(coreStates, ArrayList::new));
     }
 
     public Country(String tag, String name, String capital, Color color, Image flag, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
@@ -183,6 +184,18 @@ public class Country implements Comparable<Country> {
         return getName();
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Country country = (Country) o;
+        return Objects.equals(tag.get(), country.tag.get()) && Objects.equals(name.get(), country.name.get());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tag.get(), name.get());
+    }
 
     @Override
     public int compareTo(Country o) {

@@ -82,27 +82,9 @@ public class AddNewCountryWindowController {
 
     private final GameDirectories directories;
 
-    private static ObservableList<State> allOwnedStates;
-
-    private static ObservableList<State> workDirOwnedStates;
-
-    private static Hashtable<String, ArrayList<State>> countriesOwnedStates;
-
-    private static Hashtable<String, ArrayList<State>> countriesCoreStates;
-
-    private static ObservableList<Country> countries;
-
 
     public AddNewCountryWindowController() {
         directories = GameDirectories.getInstance();
-        countriesOwnedStates = new Hashtable<>();
-        countriesCoreStates = new Hashtable<>();
-    }
-
-    public void initComboBox() {
-        if (presetComboBox != null) {
-            presetComboBox.getItems().add(new Country());
-        }
     }
 
 
@@ -177,64 +159,12 @@ public class AddNewCountryWindowController {
     void reloadStates(boolean showOnlyFromWorkDir) {
         ObservableList<State> states = FXCollections.observableArrayList();
 
-        if (workDirOwnedStates == null) {
-            workDirOwnedStates = FXCollections.observableArrayList();
 
-            File[] files = new File(directories.getWorkingDirPath() + "\\history\\states").listFiles();
-            if (files != null && files.length > 0) {
-                for (File file : files) {
-                    int stateId = getId(file);
-                    String stateName = getStateName(stateId, false);
-                    String owner = getStateOwner(file);
-                    ArrayList<String> cores = getStateCores(file);
-                    State state = new State(stateId, stateName, file, owner, cores);
-                    workDirOwnedStates.add(state);
-                    if (!countriesOwnedStates.containsKey(owner))
-                        countriesOwnedStates.put(owner, new ArrayList<>());
-
-                    countriesOwnedStates.get(owner).add(state);
-
-                    for (String core : cores) {
-                        if (!countriesCoreStates.containsKey(core))
-                            countriesCoreStates.put(core, new ArrayList<>());
-                        countriesCoreStates.get(core).add(state);
-                    }
-                }
-            }
-        }
-
-        states.addAll(workDirOwnedStates);
+        states.addAll(States.getWorkStates());
 
 
         if (!showOnlyFromWorkDir) {
-            if (allOwnedStates == null) {
-                allOwnedStates = FXCollections.observableArrayList();
-
-                File[] files = new File(directories.getGamePath() + "\\history\\states").listFiles();
-                if (files != null && files.length > 0) {
-                    for (File file : files) {
-                        int stateId = getId(file);
-                        String stateName = getStateName(stateId, false);
-                        String owner = getStateOwner(file);
-                        ArrayList<String> cores = getStateCores(file);
-                        State state = new State(stateId, stateName, file, owner, cores);
-                        if (!workDirOwnedStates.contains(state))
-                            allOwnedStates.add(state);
-
-                        if (!countriesOwnedStates.containsKey(owner))
-                            countriesOwnedStates.put(owner, new ArrayList<>());
-
-                        countriesOwnedStates.get(owner).add(state);
-
-                        for (String core : cores) {
-                            if (!countriesCoreStates.containsKey(core))
-                                countriesCoreStates.put(core, new ArrayList<>());
-                            countriesCoreStates.get(core).add(state);
-                        }
-                    }
-                }
-            }
-            states.addAll(allOwnedStates);
+            states.addAll(States.getGameStates());
         }
 
         statesTableView.setItems(states);
@@ -244,49 +174,9 @@ public class AddNewCountryWindowController {
     }
 
     public void reloadCountries() {
-        if (countries == null) {
-            countries = FXCollections.observableArrayList();
-            countries.add(new Country());
-
-            File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
-            if (files != null && files.length > 0) {
-                for (File file : files) {
-                    String tag = file.getName().split(" - ")[0];
-                    String name = file.getName().split(" - ")[1].split("\\.")[0];
-                    String capital = getCountryCapital(file);
-                    Color color = getCountryColor(getCountryPath(tag));
-                    ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
-                    ArrayList<State> coreStates = countriesCoreStates.get(tag);
-                    Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
-                    Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
-                    Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
-                    Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
-                    Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
-                    Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
-                    countries.add(country);
-                }
-            }
-
-            files = new File(directories.getGamePath() + "\\history\\countries").listFiles();
-            if (files != null && files.length > 0) {
-                for (File file : files) {
-                    String tag = file.getName().split(" - ")[0];
-                    String name = file.getName().split(" - ")[1].split("\\.")[0];
-                    String capital = getCountryCapital(file);
-                    Color color = getCountryColor(getCountryPath(tag));
-                    ArrayList<State> ownedStates = countriesOwnedStates.get(tag);
-                    ArrayList<State> coreStates = countriesCoreStates.get(tag);
-                    Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
-                    Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
-                    Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
-                    Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
-                    Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
-                    Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
-                    if (!countries.contains(country))
-                        countries.add(country);
-                }
-            }
-        }
+        ObservableList<Country> countries = FXCollections.observableArrayList();
+        countries.add(new Country());
+        countries.addAll(Countries.getAllUniqueCountries());
 
         presetComboBox.setItems(countries);
         presetComboBox.getItems().sort(Comparator.naturalOrder());
@@ -444,6 +334,13 @@ public class AddNewCountryWindowController {
                     alreadyCored = true;
                 }
 
+                if (!States.getWorkStates().contains(state))
+                    States.getWorkStates().add(state);
+
+                if (!States.getCountriesOwnedStates().get(country.getTag()).contains(state))
+                    States.getCountriesOwnedStates().get(country.getTag()).add(state);
+
+
                 boolean foundHistoryTag = false;
                 boolean insideHistoryGap = false;
                 for (String line : lines) {
@@ -460,6 +357,12 @@ public class AddNewCountryWindowController {
                             writer.append("owner = ").append(tagTXT.getText()).append("\n");
                             if (country.getCoreStates().contains(state) && !alreadyCored) {
                                 writer.append("add_core_of = ").append(tagTXT.getText()).append("\n");
+                                if (!States.getWorkStates().contains(state))
+                                    States.getWorkStates().add(state);
+
+                                if (!States.getCountriesCoreStates().get(country.getTag()).contains(state))
+                                    States.getCountriesCoreStates().get(country.getTag()).add(state);
+
                             }
                             insideHistoryGap = false;
                             foundHistoryTag = false;
@@ -470,7 +373,7 @@ public class AddNewCountryWindowController {
 
             }
 
-
+            reloadStates(onlyExistingStates.isSelected());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -683,6 +586,8 @@ public class AddNewCountryWindowController {
             bf.append("set_research_slots = 4").append("\n");
             bf.close();
 
+            Countries.getWorkCountries().add(country);
+            reloadCountries();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -700,7 +605,7 @@ public class AddNewCountryWindowController {
         }
 
         /* Kontrola, zda daná země s tímto tagem neexistuje, pokud ano, je o tom uživatel obeznámen */
-        for (Country country : countries) {
+        for (Country country : Countries.getAllCountries()) {
             if (Objects.equals(country.getTag(), tagTXT.getText())) {
                 Alert similarTag = new Alert(Alert.AlertType.CONFIRMATION);
                 similarTag.setTitle("Národ s daným tagem již existuje");
