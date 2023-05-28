@@ -337,6 +337,9 @@ public class AddNewCountryWindowController {
                 if (!States.getWorkStates().contains(state))
                     States.getWorkStates().add(state);
 
+                if (!States.getCountriesOwnedStates().containsKey(country.getTag()))
+                    States.getCountriesOwnedStates().put(country.getTag(), new ArrayList<>());
+
                 if (!States.getCountriesOwnedStates().get(country.getTag()).contains(state))
                     States.getCountriesOwnedStates().get(country.getTag()).add(state);
 
@@ -359,6 +362,9 @@ public class AddNewCountryWindowController {
                                 writer.append("add_core_of = ").append(tagTXT.getText()).append("\n");
                                 if (!States.getWorkStates().contains(state))
                                     States.getWorkStates().add(state);
+
+                                if (!States.getCountriesCoreStates().containsKey(country.getTag()))
+                                    States.getCountriesCoreStates().put(country.getTag(), new ArrayList<>());
 
                                 if (!States.getCountriesCoreStates().get(country.getTag()).contains(state))
                                     States.getCountriesCoreStates().get(country.getTag()).add(state);
