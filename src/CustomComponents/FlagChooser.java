@@ -14,9 +14,14 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.ImageInputStreamImpl;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +38,32 @@ public class FlagChooser extends GridPane {
     ImageView communistFlagView;
     ImageView fascistFlagView;
     ImageView neutralFlagView;
+
+    private boolean isDefaultEmpty = true;
+    private boolean isDemocraticEmpty = true;
+    private boolean isCommunistEmpty = true;
+    private boolean isFascistEmpty = true;
+    private boolean isNeutralEmpty = true;
+
+    public boolean isDefaultEmpty() {
+        return isDefaultEmpty;
+    }
+
+    public boolean isDemocraticEmpty() {
+        return isDemocraticEmpty;
+    }
+
+    public boolean isCommunistEmpty() {
+        return isCommunistEmpty;
+    }
+
+    public boolean isFascistEmpty() {
+        return isFascistEmpty;
+    }
+
+    public boolean isNeutralEmpty() {
+        return isNeutralEmpty;
+    }
 
     public ImageView getDefaultFlagView() {
         return defaultFlagView;
@@ -78,11 +109,23 @@ public class FlagChooser extends GridPane {
         defaultFlagView.setPreserveRatio(false);
         defaultFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
-                defaultFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+//                defaultFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+                try {
+                    defaultFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+                    isDefaultEmpty = true;
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                isDefaultEmpty = false;
             }
         });
         defaultFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEFAULT));
-        defaultFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+        try {
+            defaultFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         Button addToAll = new Button(">");
         addToAll.setOnAction(event -> addToAll());
         this.add(label, 0, 0);
@@ -99,11 +142,22 @@ public class FlagChooser extends GridPane {
         democraticFlagView.setPreserveRatio(false);
         democraticFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
-                democraticFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+                try {
+                    democraticFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+                    isDemocraticEmpty = true;
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                isDemocraticEmpty = false;
             }
         });
         democraticFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEMOCRATIC));
-        democraticFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+        try {
+            democraticFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         this.add(label, 2, 0);
         GridPane.setHalignment(label, HPos.CENTER);
         this.add(democraticFlagView, 2, 1);
@@ -119,11 +173,22 @@ public class FlagChooser extends GridPane {
         communistFlagView.setPreserveRatio(false);
         communistFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
-                communistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+                try {
+                    communistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+                    isCommunistEmpty = true;
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                isCommunistEmpty = false;
             }
         });
         communistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.COMMUNIST));
-        communistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+        try {
+            communistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         this.add(label, 3, 0);
         GridPane.setHalignment(label, HPos.CENTER);
         this.add(communistFlagView, 3, 1);
@@ -139,11 +204,22 @@ public class FlagChooser extends GridPane {
         fascistFlagView.setPreserveRatio(false);
         fascistFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
-                fascistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+                try {
+                    fascistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+                    isFascistEmpty = true;
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                isFascistEmpty = false;
             }
         });
         fascistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.FASCIST));
-        fascistFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+        try {
+            fascistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         this.add(label, 4, 0);
         GridPane.setHalignment(label, HPos.CENTER);
         this.add(fascistFlagView, 4, 1);
@@ -159,11 +235,22 @@ public class FlagChooser extends GridPane {
         neutralFlagView.setPreserveRatio(false);
         neutralFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
-                neutralFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+                try {
+                    neutralFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+                    isNeutralEmpty = true;
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                isNeutralEmpty = false;
             }
         });
         neutralFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.NEUTRAL));
-        neutralFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
+        try {
+            neutralFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         this.add(label, 5, 0);
         GridPane.setHalignment(label, HPos.CENTER);
         this.add(neutralFlagView, 5, 1);

@@ -3,6 +3,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 public class RemoveCountryWindow extends Stage {
 
@@ -10,7 +11,7 @@ public class RemoveCountryWindow extends Stage {
     private static RemoveCountryWindowController controller = null;
 
     public RemoveCountryWindow() throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(MainWindow.class.getResource("RemoveCountryWindow.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\RemoveCountryWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load());
         this.setMinWidth(450);
         this.setMinHeight(450);

@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
@@ -16,8 +17,9 @@
         <menus>
           <Menu mnemonicParsing="false" text="_Soubor">
             <items>
-                  <MenuItem onAction="#importFiles" text="_Importovat soubory" />
                   <MenuItem onAction="#exportFiles" text="_Exportovat soubory" />
+                  <MenuItem onAction="#openSettings" text="_Nastavení" />
+                  <SeparatorMenuItem mnemonicParsing="false" />
               <MenuItem onAction="#exit" text="_Zavřít">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="F4" control="UP" meta="UP" shift="UP" shortcut="UP" />
@@ -59,9 +61,8 @@
                   <Font name="System Bold" size="18.0" />
                </font>
             </Label>
-            <Button mnemonicParsing="false" prefWidth="150.0" text="Importovat soubory" />
-            <Button mnemonicParsing="false" prefWidth="150.0" text="Exportovat soubory" />
-            <Button mnemonicParsing="false" prefWidth="150.0" text="Upravit soubory" />
+            <Button mnemonicParsing="false" onAction="#exportFiles" prefWidth="150.0" text="Exportovat soubory" />
+            <Button mnemonicParsing="false" onAction="#openSettings" prefWidth="150.0" text="Nastavení" />
          </children>
       </VBox>
    </center>

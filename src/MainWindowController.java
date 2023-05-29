@@ -24,12 +24,16 @@ public class MainWindowController {
         }
     }
 
-    public void importFiles(ActionEvent event) {
-
-    }
 
     public void exportFiles(ActionEvent event) {
-
+        try {
+            if (ExportWindow.getInstance() == null) {
+                ExportWindow exportWindow = new ExportWindow();
+                exportWindow.showAndWait();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public void exit(ActionEvent event) {
@@ -50,6 +54,17 @@ public class MainWindowController {
             if (RemoveCountryWindow.getInstance() == null) {
                 RemoveCountryWindow countryWindow = new RemoveCountryWindow();
                 countryWindow.showAndWait();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void openSettings(ActionEvent event) {
+        try {
+            if (InitialWindow.getInstance() == null) {
+                InitialWindow settings = new InitialWindow();
+                settings.showAndWait();
             }
         } catch (IOException e) {
             e.printStackTrace();

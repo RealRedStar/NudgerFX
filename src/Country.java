@@ -181,7 +181,11 @@ public class Country implements Comparable<Country> {
 
     @Override
     public String toString() {
-        return getName();
+        return this.getName();
+    }
+
+    public Country createCopy() {
+        return new Country(getTag(), getName(), getCapitalID(), getColor(), getDefaultFlag(), getDemocraticFlag(), getCommunistFlag(), getFascistFlag(), getNeutralFlag(), getOwnedStates(), getCoreStates());
     }
 
     @Override

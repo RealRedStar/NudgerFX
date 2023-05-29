@@ -9,10 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.paint.Color;
-import javafx.stage.FileChooser;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -98,9 +95,7 @@ public class AddNewCountryWindowController {
             }
         }
 
-        country = new Country(selectedCountry.getTag(), selectedCountry.getName(), selectedCountry.getCapitalID(), selectedCountry.getColor(),
-                selectedCountry.getDefaultFlag(), selectedCountry.getDemocraticFlag(), selectedCountry.getCommunistFlag(), selectedCountry.getFascistFlag(), selectedCountry.getNeutralFlag(),
-                selectedCountry.getOwnedStates(), selectedCountry.getCoreStates());
+        country = selectedCountry.createCopy();
 
         tagTXT.textProperty().bindBidirectional(country.tagProperty());
         nameTXT.textProperty().bindBidirectional(country.nameProperty());
@@ -171,6 +166,7 @@ public class AddNewCountryWindowController {
         statesTableView.getSortOrder().add(idColumn);
         idColumn.setSortType(TableColumn.SortType.ASCENDING);
         statesTableView.sort();
+        statesTableView.refresh();
     }
 
     public void reloadCountries() {
@@ -180,125 +176,6 @@ public class AddNewCountryWindowController {
 
         presetComboBox.setItems(countries);
         presetComboBox.getItems().sort(Comparator.naturalOrder());
-    }
-
-    private String getCountryPath(String tag) {
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
-
-            String line = reader.readLine();
-            while (line != null) {
-                if (line.contains(tag)) {
-                    line = line.split("\"")[1];
-                    line = line.split("/")[1];
-                    return directories.getGamePath() + "\\common\\countries\\" + line;
-                }
-                line = reader.readLine();
-            }
-            reader.close();
-
-            reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\01_countries.txt"));
-
-            line = reader.readLine();
-            while (line != null) {
-                if (line.contains(tag)) {
-                    line = line.split("\"")[1];
-                    line = line.split("/")[1];
-                    return directories.getGamePath() + "\\common\\countries\\" + line;
-                }
-                line = reader.readLine();
-            }
-
-            reader.close();
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"))) {
-            try {
-                BufferedReader reader = new BufferedReader(new FileReader(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
-
-                String line = reader.readLine();
-                while (line != null) {
-                    if (line.contains(tag)) {
-                        line = line.split("\"")[1];
-                        line = line.split("/")[1];
-                        return directories.getWorkingDirPath() + "\\common\\countries\\" + line;
-                    }
-                    line = reader.readLine();
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-        return "";
-    }
-
-//    private Color getCountryColor(String tag, String name) {
-//        try {
-//            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\countries\\" + name + ".txt"));
-//
-//            String line = reader.readLine();
-//            while (line != null) {
-//                if (line.contains("color")) {
-//                    line = line.substring(line.indexOf("{") + 1, line.indexOf("}")).trim();
-//                    String[] colors = line.split("\\s+");
-//                    Color color = Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
-//                    return color;
-//                }
-//                line = reader.readLine();
-//            }
-//
-//
-//        } catch (FileNotFoundException e) {
-//            return getCountryColor(getCountryPath(tag));
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }
-//
-//        return null;
-//    }
-
-    private Color getCountryColor(String path) {
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(path));
-
-            String line = reader.readLine();
-            while (line != null) {
-                if (line.contains("color")) {
-                    line = line.substring(line.indexOf("{") + 1, line.indexOf("}")).trim();
-                    String[] colors = line.split("\\s+");
-                    Color color = Color.rgb(Integer.parseInt(colors[0]), Integer.parseInt(colors[1]), Integer.parseInt(colors[2]));
-                    return color;
-                }
-                line = reader.readLine();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
-    private String getCountryCapital(File file) {
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(file));
-
-            String line = reader.readLine();
-            while (line != null) {
-                if (line.contains("capital=") || line.contains("capital =")) {
-                    if (line.contains("capital")) {
-                        return line.replaceAll("\\s", "").split("=")[1].split("#")[0];
-                    }
-                }
-                line = reader.readLine();
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return "";
     }
 
     private void saveStates() {
@@ -322,7 +199,7 @@ public class AddNewCountryWindowController {
                 if (newState.exists()) {
                     lines = Files.readAllLines(newState.toPath());
                 } else {
-                    lines = Files.readAllLines(state.getFile().toPath());
+                    lines = Files.readAllLines(Path.of(directories.getGamePath() + "\\history\\states\\" + state.getFile().getName()));
                 }
 
                 writer = new BufferedWriter(new FileWriter(newState));
@@ -330,7 +207,7 @@ public class AddNewCountryWindowController {
 
                 boolean alreadyCored = false;
 
-                if (lines.contains("add_core_of = " + tagTXT.getText())) {
+                if (lines.contains("\t\tadd_core_of = " + tagTXT.getText())) {
                     alreadyCored = true;
                 }
 
@@ -357,9 +234,9 @@ public class AddNewCountryWindowController {
                         }
 
                         if (insideHistoryGap) {
-                            writer.append("owner = ").append(tagTXT.getText()).append("\n");
+                            writer.append("\t\towner = ").append(tagTXT.getText()).append("\n");
                             if (country.getCoreStates().contains(state) && !alreadyCored) {
-                                writer.append("add_core_of = ").append(tagTXT.getText()).append("\n");
+                                writer.append("\t\tadd_core_of = ").append(tagTXT.getText()).append("\n");
                                 if (!States.getWorkStates().contains(state))
                                     States.getWorkStates().add(state);
 
@@ -385,84 +262,6 @@ public class AddNewCountryWindowController {
         }
     }
 
-    private ArrayList<String> getStateCores(File file) {
-        ArrayList<String> cores = new ArrayList<>();
-
-        try {
-            BufferedReader bf = new BufferedReader(new FileReader(file));
-            String line = bf.readLine();
-            while (line != null) {
-                if (line.contains("add_core_of =")) {
-                    cores.add(line.split("= ")[1]);
-                }
-                line = bf.readLine();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return cores;
-
-    }
-
-    private String getStateOwner(File file) {
-        try {
-            BufferedReader bf = new BufferedReader(new FileReader(file));
-            String line = bf.readLine();
-            while (line != null) {
-                if (line.contains("owner =")) {
-                    return line.split("= ")[1];
-                }
-                line = bf.readLine();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return "";
-    }
-
-    private int getId(File file) {
-        try {
-            BufferedReader bf = new BufferedReader(new FileReader(file));
-            String line = bf.readLine();
-            while (line != null) {
-                if (line.contains("id=")) {
-                    return Integer.parseInt(line.split("=")[1]);
-                } else if (line.contains("id = ")) {
-                    try {
-                        return Integer.parseInt(line.trim().split(" ")[2]);
-                    } catch (Exception e) {
-                        System.out.println(file.getName());
-                    }
-                }
-                line = bf.readLine();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return -1;
-    }
-
-    private String getStateName(int id, boolean fromWorkingDirectory) {
-        try {
-            BufferedReader bf;
-            if (!fromWorkingDirectory)
-                bf = new BufferedReader(new FileReader(directories.getGamePath() + "\\localisation\\english\\state_names_l_english.yml"));
-            else
-                bf = new BufferedReader(new FileReader(directories.getWorkingDirPath() + "\\localisation\\english\\state_names_l_english.yml"));
-
-            String line = bf.readLine();
-            while (line != null) {
-                if (line.contains("STATE_" + id + ":0") || line.contains("STATE_" + id + ":1") || line.contains("STATE_" + id + ":2")) {
-                    return line.split("\"")[1];
-                }
-                line = bf.readLine();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return "";
-    }
-
 
     @FXML
     void addNewCountry(ActionEvent event) {
@@ -473,84 +272,147 @@ public class AddNewCountryWindowController {
         }
     }
 
-    private Image getCountryFlag(String tag, Country.FlagTypes flagType) {
-        Image flag;
-        try {
-            File fileFromWorkDir = null;
-            File fileFromGameDir = null;
-            switch (flagType) {
-                case DEFAULT -> {
-                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + ".tga");
-                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + ".tga");
-                }
-                case DEMOCRATIC -> {
-                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
-                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_democratic.tga");
-                }
-                case COMMUNIST -> {
-                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_communism.tga");
-                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_communism.tga");
-                }
-                case FASCIST -> {
-                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
-                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_fascism.tga");
-                }
-                case NEUTRAL -> {
-                    fileFromWorkDir = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
-                    fileFromGameDir = new File(directories.getGamePath() + "\\gfx\\flags\\" + tag + "_neutrality.tga");
-                }
-            }
-
-            if (fileFromWorkDir.exists()) {
-                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromWorkDir), null);
-                return flag;
-            }
-
-            if (fileFromGameDir.exists()) {
-                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromGameDir), null);
-                return flag;
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
     private void saveFlag() {
-        if (country.getDefaultFlag() == null)
-            return;
 
         try {
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags"));
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium"));
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small"));
 
-            BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
-            BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-            BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-            BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+            if (country.getDefaultFlag() != null && !flagChooser.isDefaultEmpty()) {
+                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
+                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
 
-            Graphics2D g = bigFlag.createGraphics();
-            g.drawImage(flag, 0, 0, 82, 52, null);
-            g.dispose();
+                Graphics2D g = bigFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 82, 52, null);
+                g.dispose();
 
-            g = mediumFlag.createGraphics();
-            g.drawImage(flag, 0, 0, 41, 26, null);
-            g.dispose();
+                g = mediumFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 41, 26, null);
+                g.dispose();
 
-            g = smallFlag.createGraphics();
-            g.drawImage(flag, 0, 0, 10, 7, null);
-            g.dispose();
+                g = smallFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 10, 7, null);
+                g.dispose();
 
-            File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + ".tga");
-            File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + ".tga");
-            File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + ".tga");
+                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + ".tga");
+                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + ".tga");
+                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + ".tga");
 
-            ImageIO.write(bigFlag, "TGA", bigFlagFile);
-            ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-            ImageIO.write(smallFlag, "TGA", smallFlagFile);
+                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+            }
 
+            if (country.getDemocraticFlag() != null && !flagChooser.isDemocraticEmpty()) {
+                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDemocraticFlag(), null);
+                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+
+                Graphics2D g = bigFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 82, 52, null);
+                g.dispose();
+
+                g = mediumFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 41, 26, null);
+                g.dispose();
+
+                g = smallFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 10, 7, null);
+                g.dispose();
+
+                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_democratic.tga");
+                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_democratic.tga");
+                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_democratic.tga");
+
+                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+            }
+
+            if (country.getCommunistFlag() != null && !flagChooser.isCommunistEmpty()) {
+                BufferedImage flag = SwingFXUtils.fromFXImage(country.getCommunistFlag(), null);
+                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+
+                Graphics2D g = bigFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 82, 52, null);
+                g.dispose();
+
+                g = mediumFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 41, 26, null);
+                g.dispose();
+
+                g = smallFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 10, 7, null);
+                g.dispose();
+
+                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_communism.tga");
+                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_communism.tga");
+                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_communism.tga");
+
+                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+            }
+
+            if (country.getFascistFlag() != null && !flagChooser.isFascistEmpty()) {
+                BufferedImage flag = SwingFXUtils.fromFXImage(country.getFascistFlag(), null);
+                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+
+                Graphics2D g = bigFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 82, 52, null);
+                g.dispose();
+
+                g = mediumFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 41, 26, null);
+                g.dispose();
+
+                g = smallFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 10, 7, null);
+                g.dispose();
+
+                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_fascism.tga");
+                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_fascism.tga");
+                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_fascism.tga");
+
+                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+            }
+
+            if (country.getNeutralFlag() != null && !flagChooser.isNeutralEmpty()) {
+                BufferedImage flag = SwingFXUtils.fromFXImage(country.getNeutralFlag(), null);
+                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+
+                Graphics2D g = bigFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 82, 52, null);
+                g.dispose();
+
+                g = mediumFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 41, 26, null);
+                g.dispose();
+
+                g = smallFlag.createGraphics();
+                g.drawImage(flag, 0, 0, 10, 7, null);
+                g.dispose();
+
+                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_neutrality.tga");
+                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_neutrality.tga");
+                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_neutrality.tga");
+
+                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -558,42 +420,152 @@ public class AddNewCountryWindowController {
 
     private void createCountry() {
         try {
-            List<String> tagFile;
-            BufferedWriter bf;
-            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"))) {
+            /* Zahrnutí tagu nového národa do souboru 00_countries.txt */
+            List<String> tagFile = new ArrayList<>();
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt")))
                 tagFile = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
-                bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
-            } else {
-                Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt").getParent());
-                Files.createFile(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+            else if (Files.exists(Path.of(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt")))
                 tagFile = Files.readAllLines(Path.of(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
-                bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt").getParent());
+
+            BufferedWriter bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt", false));
+
+            if (!Countries.getTags().contains(country.getTag())) {
+                bf.append(country.getTag()).append(" = \"countries/").append(country.getName()).append(".txt\"").append("\n");
             }
-            bf.append(tagTXT.getText()).append(" = \"countries/").append(nameTXT.getText()).append(".txt\"").append("\n");
-            for (String s : tagFile) {
-                bf.append(s).append("\n");
+
+            for (String line : tagFile) {
+                bf.append(line).append("\n");
             }
+
             bf.close();
 
+            /* Uložení barvy národa ve složce countries */
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\" + nameTXT.getText() + ".txt").getParent());
-            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\" + nameTXT.getText() + ".txt"));
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\" + nameTXT.getText() + ".txt", false));
 
             bf.append("graphical_culture = eastern_european_gfx\n");
             bf.append("graphical_culture_2d = eastern_european_2d\n\n");
             bf.append(String.format("color = { %d  %d  %d }", (int) (colorNation.getValue().getRed() * 255), (int) (colorNation.getValue().getGreen() * 255), (int) (colorNation.getValue().getBlue() * 255)));
             bf.close();
 
-            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + tagTXT.getText() + " - " + nameTXT.getText() + ".txt").getParent());
-            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\history\\countries\\" + tagTXT.getText() + " - " + nameTXT.getText() + ".txt"));
+            /* Uložení barvy národa do souboru colors.txt */
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt").getParent());
 
-            if (!capitalTXT.getText().equals("")) {
-                bf.append("capital = ").append(capitalTXT.getText()).append("\n");
+            List<String> colorFile = new ArrayList<>();
+
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"))) {
+                colorFile = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
+            } else if (Files.exists(Path.of(directories.getGamePath() + "\\common\\countries\\colors.txt"))) {
+                colorFile = Files.readAllLines(Path.of(directories.getGamePath() + "\\common\\countries\\colors.txt"));
             }
-            bf.append("set_research_slots = 4").append("\n");
+
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt", false));
+
+            if (colorFile.get(0).contains("#reload countrycolors")) {
+                bf.append(colorFile.get(0)).append("\n");
+            }
+            int red = (int) (country.getColor().getRed() * 255);
+            int green = (int) (country.getColor().getGreen() * 255);
+            int blue = (int) (country.getColor().getBlue() * 255);
+            bf.append(String.format("""
+                    %s = {
+                    \tcolor = rgb { %d %d %d }
+                    \tcolor_ui = rgb { %d %d %d }
+                    }
+                    """, country.getTag(), red, green, blue, red, green, blue));
+
+
+            for (int i = 0; i < colorFile.size(); i++) {
+                if (colorFile.get(i).contains(country.getTag())) {
+                    i = i + 4;
+                }
+                if (colorFile.get(i).contains("#reload countrycolors")) {
+                    i++;
+                }
+                bf.append(colorFile.get(i)).append("\n");
+            }
             bf.close();
 
-            Countries.getWorkCountries().add(country);
+            /* Tvorba TAG - název.txt souboru v history/countries */
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + tagTXT.getText() + " - " + nameTXT.getText() + ".txt").getParent());
+
+            List<String> lines = new ArrayList<>();
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"))) {
+                lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"));
+            } else if (Files.exists(Path.of(directories.getGamePath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"))) {
+                lines = Files.readAllLines(Path.of(directories.getGamePath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"));
+            }
+
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt", false));
+
+            boolean containsCapital = false;
+            if (!country.getCapitalID().equals("")) {
+                bf.append("capital = ").append(country.getCapitalID()).append("\n");
+                containsCapital = true;
+            }
+
+            for (String line : lines) {
+                if ((line.contains("capital =") || line.contains("capital=")) && containsCapital)
+                    continue;
+
+                bf.append(line).append("\n");
+            }
+
+            bf.close();
+
+            /* Uložení obecné lokalizace */
+            Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml").getParent());
+
+            List<String> localFile = new ArrayList<>();
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml"))) {
+                localFile = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml"));
+            } else if (Files.exists(Path.of(directories.getGamePath() + "\\localisation\\english\\countries_l_english.yml"))) {
+                localFile = Files.readAllLines(Path.of(directories.getGamePath() + "\\localisation\\english\\countries_l_english.yml"));
+            }
+
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml"));
+
+            bf.append(localFile.get(0)).append("\n");
+
+            if (!Countries.getTags().contains(country.getTag())) {
+                bf.append(String.format(" %s_fascism:0 \"%s Reich\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_fascism_DEF:0 \"the %s Reich\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_democratic:0 \"%s Republic\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_democratic_DEF:0 \"the %s Republic\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_neutrality:0 \"%s Empire\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_neutrality:0 \"the %s Empire\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_communism:0 \"Communist State of %s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_communism_DEF:0 \"the Communist State of %s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_fascism_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_democratic_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_neutrality_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_communism_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_DEF:0 \"%s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
+            }
+
+            for (String line : localFile) {
+                if (!line.contains("l_english:")) {
+                    bf.append(line).append("\n");
+                }
+            }
+
+            bf.close();
+
+            Countries.getWorkCountries().remove(country);
+            Countries.getWorkCountries().add(country.createCopy());
+            if (!Countries.getTags().contains(country.getTag()))
+                Countries.getTags().add(country.getTag());
+
             reloadCountries();
+
+            Alert allDone = new Alert(Alert.AlertType.INFORMATION);
+            allDone.setTitle("Národ byl vytvořen");
+            allDone.setHeaderText("Národ byl úspěšně vytvořen");
+            allDone.showAndWait();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -687,23 +659,6 @@ public class AddNewCountryWindowController {
     @FXML
     void changeColor(ActionEvent event) {
 
-    }
-
-    @FXML
-    void changeFlag(ActionEvent event) {
-        System.out.println("here");
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("obrázky", "*.BMP", "*.JPEG", "*.PNG"));
-        try {
-            File imageFile = fileChooser.showOpenDialog(null);
-            if (imageFile != null) {
-                BufferedImage bfImage = ImageIO.read(imageFile);
-                Image image = SwingFXUtils.toFXImage(bfImage, null);
-                flagView.setImage(image);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
     @FXML

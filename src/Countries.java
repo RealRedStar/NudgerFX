@@ -14,17 +14,19 @@ import java.util.List;
 public class Countries {
     private static ObservableList<Country> gameCountries;
     private static ObservableList<Country> workCountries;
-    private static ObservableList<String> gameTags;
+    private static ObservableList<String> tags;
+    private static ArrayList<String> gameTags;
     private static final GameDirectories directories = GameDirectories.getInstance();
 
     public static void reloadGameCountries() {
-        if (gameCountries != null) {
+        reloadTags();
+        File[] files = new File(directories.getGamePath() + "\\history\\countries").listFiles();
+        if (gameCountries != null && files != null && files.length == gameCountries.size()) {
             return;
         }
 
         gameCountries = FXCollections.observableArrayList();
 
-        File[] files = new File(directories.getGamePath() + "\\history\\countries").listFiles();
         if (files != null && files.length > 0) {
             for (File file : files) {
                 String tag = file.getName().split(" - ")[0];
@@ -45,18 +47,41 @@ public class Countries {
     }
 
     public static void reloadTags() {
-        if (gameTags != null) {
-            return;
-        }
-
-        gameTags = FXCollections.observableArrayList();
-
+        tags = FXCollections.observableArrayList();
+        gameTags = new ArrayList<>();
         try {
-            BufferedReader reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
+
+            BufferedReader reader;
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"))) {
+                reader = new BufferedReader(new FileReader(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+                String line = reader.readLine();
+                while (line != null) {
+                    if (!line.contains("#NOTE")) {
+                        if (line.contains("\t="))
+                            tags.add(line.split("\t=")[0]);
+                        else if (line.contains(" ="))
+                            tags.add(line.split(" =")[0]);
+                    }
+                    line = reader.readLine();
+                }
+                reader.close();
+
+            }
+
+
+            reader = new BufferedReader(new FileReader(directories.getGamePath() + "\\common\\country_tags\\00_countries.txt"));
 
             String line = reader.readLine();
             while (line != null) {
-                gameTags.add(line.split(" =")[0]);
+                if (!line.contains("#NOTE")) {
+                    if (line.contains("\t=")) {
+                        tags.add(line.split("\t=")[0]);
+                        gameTags.add(line.split("\t=")[0]);
+                    } else if (line.contains(" =")) {
+                        tags.add(line.split(" =")[0]);
+                        gameTags.add(line.split(" =")[0]);
+                    }
+                }
                 line = reader.readLine();
             }
             reader.close();
@@ -65,7 +90,15 @@ public class Countries {
 
             line = reader.readLine();
             while (line != null) {
-                gameTags.add(line.split(" =")[0]);
+                if (!line.contains("#NOTE")) {
+                    if (line.contains("\t=")) {
+                        tags.add(line.split("\t=")[0]);
+                        gameTags.add(line.split("\t=")[0]);
+                    } else if (line.contains(" =")) {
+                        tags.add(line.split(" =")[0]);
+                        gameTags.add(line.split(" =")[0]);
+                    }
+                }
                 line = reader.readLine();
             }
             reader.close();
@@ -76,18 +109,18 @@ public class Countries {
 
     }
 
-    public static ObservableList<String> getGameTags() {
-        return gameTags;
+    public static ObservableList<String> getTags() {
+        return tags;
     }
 
     public static void reloadWorkCountries() {
-        if (workCountries != null) {
+        File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
+        if (workCountries != null && files != null && files.length == workCountries.size()) {
             return;
         }
 
         workCountries = FXCollections.observableArrayList();
 
-        File[] files = new File(directories.getWorkingDirPath() + "\\history\\countries").listFiles();
         if (files != null && files.length > 0) {
             for (File file : files) {
                 String tag = file.getName().split(" - ")[0];
@@ -147,6 +180,7 @@ public class Countries {
                 return flag;
             }
 
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -166,8 +200,8 @@ public class Countries {
                 }
                 line = reader.readLine();
             }
-
-        } catch (IOException e) {
+            reader.close();
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -188,8 +222,10 @@ public class Countries {
                 }
                 line = reader.readLine();
             }
+            reader.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("chyba: " + path);
+//            e.printStackTrace();
         }
 
         return null;
@@ -308,7 +344,34 @@ public class Countries {
             Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_fascism.tga"));
             Files.deleteIfExists(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + toBeRemoved.getTag() + "_neutrality.tga"));
 
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml")))
+                removeTagFromLocalisation(toBeRemoved.getTag());
+
             getWorkCountries().remove(toBeRemoved);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void removeTagFromLocalisation(String tag) {
+        List<String> lines = new ArrayList<>();
+        try {
+            if (Files.exists(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml"))) {
+                lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml"));
+            } else {
+                return;
+            }
+
+            BufferedWriter bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml", false));
+
+            for (String line : lines) {
+                if (!line.contains(tag)) {
+                    bf.append(line + "\n");
+                }
+            }
+
+            bf.close();
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -323,9 +386,9 @@ public class Countries {
 
         try {
             List<String> lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
-            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt"));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\country_tags\\00_countries.txt", false));
             for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).equals(tag))
+                if (lines.get(i).contains(tag))
                     i++;
 
                 writer.append(lines.get(i));
@@ -341,13 +404,25 @@ public class Countries {
             return;
         try {
             List<String> lines = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
-            Files.delete(Path.of(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
-            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt"));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\common\\countries\\colors.txt", false));
+
+            if (lines.get(0).contains("#reload countrycolors")) {
+                writer.append(lines.get(0)).append("\n");
+            }
+
+            if (gameTags.contains(tag)) {
+                String color = obtainOriginalColor(tag);
+                writer.append(color);
+            }
+
             for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).equals(tag))
+                if (lines.get(i).contains(tag))
                     i = i + 4;
 
-                writer.append(lines.get(i));
+                if (lines.get(i).contains("#reload countrycolors"))
+                    i++;
+
+                writer.append(lines.get(i)).append("\n");
             }
 
             writer.close();
@@ -355,5 +430,21 @@ public class Countries {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private static String obtainOriginalColor(String tag) {
+        String color = "";
+        try {
+            List<String> lines = Files.readAllLines(Path.of(directories.getGamePath() + "\\common\\countries\\colors.txt"));
+
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).contains(tag)) {
+                    color += lines.get(i) + "\n" + lines.get(i+1) + "\n" + lines.get(i+2) + "\n" + lines.get(i+3) + "\n";
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return color;
     }
 }

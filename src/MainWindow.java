@@ -1,8 +1,12 @@
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
+import javax.print.DocFlavor;
 import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Path;
 
 public class MainWindow extends Stage {
 
@@ -14,17 +18,17 @@ public class MainWindow extends Stage {
         States.reloadGameStates();
         Countries.reloadWorkCountries();
         Countries.reloadGameCountries();
-        Countries.reloadTags();
     }
 
     public MainWindow() throws IOException {
         initData();
-        FXMLLoader fxmlLoader = new FXMLLoader(MainWindow.class.getResource("MainWindow.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\MainWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load());
-        this.setMinWidth(340);
-        this.setMinHeight(440);
+        this.setMinWidth(350);
+        this.setMinHeight(400);
         this.setScene(scene);
-        this.setTitle("NudgerFX");
+        this.setResizable(false);
+        this.setTitle("NudgerFX - Ondřej Moravcsík A22B0103P");
         this.setOnCloseRequest(event -> {
             instance = null;
             controller = null;

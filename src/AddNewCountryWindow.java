@@ -3,6 +3,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 public class AddNewCountryWindow extends Stage {
 
@@ -11,7 +12,7 @@ public class AddNewCountryWindow extends Stage {
     private static AddNewCountryWindow instance = null;
 
     public AddNewCountryWindow() throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(AddNewCountryWindow.class.getResource("AddNewCountryWindow.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\AddNewCountryWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load(), 820, 570);
         this.setScene(scene);
         this.setTitle("Vytvořit nový národ");

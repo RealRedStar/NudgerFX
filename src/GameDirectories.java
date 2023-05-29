@@ -19,8 +19,26 @@ public class GameDirectories {
         this.modDirPath = modDirPath;
     }
 
+    private void setGamePath(String gamePath) {
+        this.gamePath = gamePath;
+    }
+
+    private void setWorkingDirPath(String workingDirPath) {
+        this.workingDirPath = workingDirPath;
+    }
+
+    private void setModDirPath(String modDirPath) {
+        this.modDirPath = modDirPath;
+    }
+
     public static void setDirectories(String gamePath, String workingDirPath, String modDirPath) {
-        INSTANCE = new GameDirectories(gamePath, workingDirPath, modDirPath);
+        if (INSTANCE == null) {
+            INSTANCE = new GameDirectories(gamePath, workingDirPath, modDirPath);
+        } else {
+            INSTANCE.setGamePath(gamePath);
+            INSTANCE.setWorkingDirPath(workingDirPath);
+            INSTANCE.setModDirPath(modDirPath);
+        }
     }
 
     public static GameDirectories getInstance() {
