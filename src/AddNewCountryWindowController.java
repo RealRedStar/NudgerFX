@@ -515,6 +515,137 @@ public class AddNewCountryWindowController {
 
             bf.close();
 
+            /* Přidání ideologií do souboru TAG - název.txt */
+            List<String> countryFile = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"));
+
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt", false));
+
+
+            boolean containsPopularities = false;
+            for (String line : countryFile) {
+                if (line.contains("set_popularities")) {
+                    containsPopularities = true;
+                    break;
+                }
+            }
+
+            if (containsPopularities) {
+                boolean insidePopularities = false;
+                boolean done = false;
+                for (String line : countryFile) {
+                    if (line.contains("set_popularities") && !done) {
+                        insidePopularities = true;
+                    }
+
+                    if (insidePopularities) {
+                        if (!done) {
+                            bf.append("set_popularities = {\n");
+                            bf.append("\tdemocratic = " + country.getDemocraticSupport() + "\n");
+                            bf.append("\tneutrality = " + country.getNeutralitySupport() + "\n");
+                            bf.append("\tfascism = " + country.getFascismSupport() + "\n");
+                            bf.append("\tcommunism = " + country.getCommunismSupport() + "\n");
+                            bf.append("}\n\n");
+                            done = true;
+                        }
+                    } else {
+                        bf.append(line + "\n");
+                    }
+
+                    if (insidePopularities && line.contains("}")) {
+                        insidePopularities = false;
+                    }
+                }
+                bf.close();
+            } else {
+                bf.append("set_popularities = {\n");
+                bf.append("\tdemocratic = " + country.getDemocraticSupport() + "\n");
+                bf.append("\tneutrality = " + country.getNeutralitySupport() + "\n");
+                bf.append("\tfascism = " + country.getFascismSupport() + "\n");
+                bf.append("\tcommunism = " + country.getCommunismSupport() + "\n");
+                bf.append("}\n\n");
+
+                for (String line : countryFile) {
+                    bf.append(line + "\n");
+                }
+                bf.close();
+            }
+
+            countryFile = Files.readAllLines(Path.of(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt"));
+
+            bf = new BufferedWriter(new FileWriter(directories.getWorkingDirPath() + "\\history\\countries\\" + country.getTag() + " - " + country.getName() + ".txt", false));
+
+            String rulingParty = "democratic";
+            String electionsAllowed = "yes";
+
+            int max = country.getDemocraticSupport();
+
+            if (max < country.getCommunismSupport()) {
+                max = country.getCommunismSupport();
+                rulingParty = "communism";
+                electionsAllowed = "no";
+            }
+            if (max < country.getFascismSupport()) {
+                max = country.getFascismSupport();
+                rulingParty = "fascism";
+                electionsAllowed = "no";
+            }
+            if (max < country.getNeutralitySupport()) {
+                max = country.getNeutralitySupport();
+                rulingParty = "neutrality";
+                electionsAllowed = "no";
+            }
+
+
+
+            boolean containsPolitics = false;
+            for (String line : countryFile) {
+                if (line.contains("set_politics")) {
+                    containsPolitics = true;
+                    break;
+                }
+            }
+
+            if (containsPolitics) {
+                boolean insidePolitics = false;
+                boolean done = false;
+                for (String line : countryFile) {
+                    if (line.contains("set_popularities") && !done) {
+                        insidePolitics = true;
+                    }
+
+                    if (insidePolitics) {
+                        if (!done) {
+                            bf.append("set_politics = {\n");
+                            bf.append("\truling_party = " + rulingParty + "\n");
+                            bf.append("\tlast_election = \"1935.5.19\"\n");
+                            bf.append("\telection_frequency = 60\n");
+                            bf.append("\telections_allowed = " + electionsAllowed + "\n");
+                            bf.append("}\n\n");
+                            done = true;
+                        }
+                    } else {
+                        bf.append(line + "\n");
+                    }
+
+                    if (insidePolitics && line.contains("}")) {
+                        insidePolitics = false;
+                    }
+                }
+                bf.close();
+            } else {
+                bf.append("set_politics = {\n");
+                bf.append("\truling_party = " + rulingParty + "\n");
+                bf.append("\tlast_election = \"1935.5.19\"\n");
+                bf.append("\telection_frequency = 60\n");
+                bf.append("\telections_allowed = " + electionsAllowed + "\n");
+                bf.append("}\n\n");
+
+                for (String line : countryFile) {
+                    bf.append(line + "\n");
+                }
+                bf.close();
+            }
+
             /* Uložení obecné lokalizace */
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\localisation\\english\\countries_l_english.yml").getParent());
 
@@ -554,6 +685,8 @@ public class AddNewCountryWindowController {
             }
 
             bf.close();
+
+
 
             Countries.getWorkCountries().remove(country);
             Countries.getWorkCountries().add(country.createCopy());
@@ -666,4 +799,15 @@ public class AddNewCountryWindowController {
         reloadStates(onlyExistingStates.isSelected());
     }
 
+    @FXML
+    public void changeIdeologies(ActionEvent event) {
+        if (ChangeIdeologiesWindow.getInstance() == null) {
+            try {
+                ChangeIdeologiesWindow window = new ChangeIdeologiesWindow(country);
+                window.showAndWait();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 }

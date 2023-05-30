@@ -1,7 +1,4 @@
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
@@ -20,16 +17,20 @@ public class Country implements Comparable<Country> {
     private final ObjectProperty<Image> neutralFlag;
     private final ObjectProperty<ArrayList<State>> ownedStates;
     private final ObjectProperty<ArrayList<State>> coreStates;
+    private final IntegerProperty democraticSupport;
+    private final IntegerProperty communismSupport;
+    private final IntegerProperty fascismSupport;
+    private final IntegerProperty neutralitySupport;
 
     public Country() {
         this("", "", "", null, null);
     }
 
     public Country(String tag, String name, String capitalID, Color color, Image flag) {
-        this(tag, name, capitalID, color, flag, null, null, null, null, new ArrayList<>(), new ArrayList<>());
+        this(tag, name, capitalID, color, flag, null, null, null, null, 25, 25, 25, 25, new ArrayList<>(), new ArrayList<>());
     }
 
-    public Country(String tag, String name, String capitalID, Color color, Image defaultFlag, Image democraticFlag, Image communistFlag, Image fascistFlag, Image neutralFlag, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
+    public Country(String tag, String name, String capitalID, Color color, Image defaultFlag, Image democraticFlag, Image communistFlag, Image fascistFlag, Image neutralFlag, int democraticSupport, int communismSupport, int fascismSupport, int neutralitySupport, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
         this.tag = new SimpleStringProperty(tag);
         this.name = new SimpleStringProperty(name);
         this.capitalID = new SimpleStringProperty(String.valueOf(capitalID));
@@ -39,12 +40,16 @@ public class Country implements Comparable<Country> {
         this.communistFlag = new SimpleObjectProperty<>(communistFlag);
         this.fascistFlag = new SimpleObjectProperty<>(fascistFlag);
         this.neutralFlag = new SimpleObjectProperty<>(neutralFlag);
+        this.democraticSupport = new SimpleIntegerProperty(democraticSupport);
+        this.communismSupport = new SimpleIntegerProperty(communismSupport);
+        this.fascismSupport = new SimpleIntegerProperty(fascismSupport);
+        this.neutralitySupport = new SimpleIntegerProperty(neutralitySupport);
         this.ownedStates = new SimpleObjectProperty<>(Objects.requireNonNullElseGet(ownedStates, ArrayList::new));
         this.coreStates = new SimpleObjectProperty<>(Objects.requireNonNullElseGet(coreStates, ArrayList::new));
     }
 
     public Country(String tag, String name, String capital, Color color, Image flag, ArrayList<State> ownedStates, ArrayList<State> coreStates) {
-        this(tag, name, capital, color, flag, null, null, null, null, ownedStates, coreStates);
+        this(tag, name, capital, color, flag, null, null, null, null, 25, 25, 25, 25, ownedStates, coreStates);
     }
 
     public Image getDefaultFlag() {
@@ -184,8 +189,56 @@ public class Country implements Comparable<Country> {
         return this.getName();
     }
 
+    public int getDemocraticSupport() {
+        return democraticSupport.get();
+    }
+
+    public IntegerProperty democraticSupportProperty() {
+        return democraticSupport;
+    }
+
+    public void setDemocraticSupport(int democraticSupport) {
+        this.democraticSupport.set(democraticSupport);
+    }
+
+    public int getCommunismSupport() {
+        return communismSupport.get();
+    }
+
+    public IntegerProperty communismSupportProperty() {
+        return communismSupport;
+    }
+
+    public void setCommunismSupport(int communismSupport) {
+        this.communismSupport.set(communismSupport);
+    }
+
+    public int getFascismSupport() {
+        return fascismSupport.get();
+    }
+
+    public IntegerProperty fascismSupportProperty() {
+        return fascismSupport;
+    }
+
+    public void setFascismSupport(int fascismSupport) {
+        this.fascismSupport.set(fascismSupport);
+    }
+
+    public int getNeutralitySupport() {
+        return neutralitySupport.get();
+    }
+
+    public IntegerProperty neutralitySupportProperty() {
+        return neutralitySupport;
+    }
+
+    public void setNeutralitySupport(int neutralitySupport) {
+        this.neutralitySupport.set(neutralitySupport);
+    }
+
     public Country createCopy() {
-        return new Country(getTag(), getName(), getCapitalID(), getColor(), getDefaultFlag(), getDemocraticFlag(), getCommunistFlag(), getFascistFlag(), getNeutralFlag(), getOwnedStates(), getCoreStates());
+        return new Country(getTag(), getName(), getCapitalID(), getColor(), getDefaultFlag(), getDemocraticFlag(), getCommunistFlag(), getFascistFlag(), getNeutralFlag(), getDemocraticSupport(), getCommunismSupport(), getFascismSupport(), getNeutralitySupport(), getOwnedStates(), getCoreStates());
     }
 
     @Override

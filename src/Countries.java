@@ -9,6 +9,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Countries {
@@ -32,7 +33,8 @@ public class Countries {
                 String tag = file.getName().split(" - ")[0];
                 String name = file.getName().split(" - ")[1].split("\\.")[0];
                 String capital = getCountryCapital(file);
-                Color color = getCountryColor(getCountryPath(tag));
+                String path = getCountryPath(tag);
+                Color color = getCountryColor(path);
                 ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
                 ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
                 Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
@@ -40,10 +42,50 @@ public class Countries {
                 Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
                 Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
                 Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
-                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
+                int[] ideologies = getCountryIdeologies(file.getPath());
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
                 gameCountries.add(country);
             }
         }
+    }
+
+    private static int[] getCountryIdeologies(String path) {
+        try {
+            List<String> lines = Files.readAllLines(Path.of(path));
+            int[] ideologies = new int[4];
+            boolean insidePopularities = false;
+            for (String line : lines) {
+                if (line.contains("set_popularities"))
+                    insidePopularities = true;
+
+                if (insidePopularities) {
+                    if (line.contains("democratic")) {
+                        ideologies[0] = Integer.parseInt(line.trim().split(" = ")[1]);
+                    }
+                    if (line.contains("communism")) {
+                        ideologies[1] = Integer.parseInt(line.trim().split(" = ")[1]);
+                    }
+                    if (line.contains("fascism")) {
+                        ideologies[2] = Integer.parseInt(line.trim().split(" = ")[1]);
+                    }
+                    if (line.contains("neutrality")) {
+                        ideologies[3] = Integer.parseInt(line.trim().split(" = ")[1]);
+                    }
+                    if (line.contains("}")) {
+                        break;
+                    }
+                }
+            }
+            if (ideologies[0] == 0 && ideologies[1] == 0 && ideologies[2] == 0 && ideologies[3] == 0) {
+                return new int[]{25, 25, 25, 25};
+            } else {
+                return ideologies;
+            }
+        } catch (Exception e) {
+            System.out.println("Chyba: " + path);
+        }
+
+        return new int[]{25, 25, 25, 25};
     }
 
     public static void reloadTags() {
@@ -126,7 +168,8 @@ public class Countries {
                 String tag = file.getName().split(" - ")[0];
                 String name = file.getName().split(" - ")[1].split("\\.")[0];
                 String capital = getCountryCapital(file);
-                Color color = getCountryColor(getCountryPath(tag));
+                String path = getCountryPath(tag);
+                Color color = getCountryColor(path);
                 ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
                 ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
                 Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
@@ -134,12 +177,12 @@ public class Countries {
                 Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
                 Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
                 Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
-                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ownedStates, coreStates);
+                int[] ideologies = getCountryIdeologies(file.getPath());
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
                 workCountries.add(country);
             }
         }
     }
-
 
 
     public static Image getCountryFlag(String tag, Country.FlagTypes flagType) {
@@ -348,6 +391,7 @@ public class Countries {
                 removeTagFromLocalisation(toBeRemoved.getTag());
 
             getWorkCountries().remove(toBeRemoved);
+            getTags().remove(toBeRemoved.getTag());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -439,7 +483,7 @@ public class Countries {
 
             for (int i = 0; i < lines.size(); i++) {
                 if (lines.get(i).contains(tag)) {
-                    color += lines.get(i) + "\n" + lines.get(i+1) + "\n" + lines.get(i+2) + "\n" + lines.get(i+3) + "\n";
+                    color += lines.get(i) + "\n" + lines.get(i + 1) + "\n" + lines.get(i + 2) + "\n" + lines.get(i + 3) + "\n";
                 }
             }
         } catch (Exception e) {
