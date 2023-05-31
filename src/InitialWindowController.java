@@ -57,6 +57,10 @@ public class InitialWindowController {
 
         GameDirectories.setDirectories(mainDirectoryTXT.getText(), workingDirectoryTXT.getText(), modDirectoryTXT.getText());
         GameDirectories.saveDirectories();
+        Countries.reloadWorkCountries();
+        Countries.reloadGameCountries();
+        States.reloadWorkStates();
+        States.reloadGameStates();
         InitialWindow.getInstance().close();
     }
 
