@@ -1,0 +1,88 @@
+#confirmBtn {
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-border-color: green;
+    -fx-border-radius: 30;
+    -fx-border-width: 2;
+    -fx-background-radius: 30;
+}
+
+#confirmBtn:hover {
+    -fx-background-color: green;
+    -fx-text-fill: white;
+}
+
+#confirmBtn:pressed {
+    -fx-background-color: darkgreen;
+    -fx-text-fill: white;
+}
+
+#cancelBtn {
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-border-color: red;
+    -fx-border-radius: 30;
+    -fx-border-width: 2;
+    -fx-background-radius: 30;
+}
+
+#cancelBtn:hover {
+    -fx-background-color: red;
+    -fx-text-fill: white;
+}
+
+#cancelBtn:pressed {
+    -fx-background-color: darkred;
+    -fx-text-fill: white;
+}
+
+.button {
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+    -fx-border-color: #0096C9;
+    -fx-border-radius: 30;
+    -fx-border-width: 2;
+    -fx-background-radius: 30;
+}
+
+.button:hover {
+    -fx-background-color: #0096C9;
+    -fx-text-fill: white;
+}
+
+.button:pressed {
+    -fx-background-color: #005F7F;
+    -fx-text-fill: white;
+}
+
+.button:focused {
+    -fx-underline: true;
+}
+
+#flagChooserView {
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+}
+
+#flagChooserView:hover {
+    -fx-border-color: black;
+    -fx-border-width: 1px;
+}
+
+#flagChooserRemoveBtn {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font: 15 "Arial Black";
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, black, 3, 0, 0, 0);
+
+}
+
+#flagChooserRemoveBtn:hover {
+    -fx-text-fill: red;
+}
+
+#flagChooserRemoveBtn:pressed {
+    -fx-text-fill: darkred;
+}

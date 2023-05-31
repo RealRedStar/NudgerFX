@@ -20,7 +20,7 @@
                <columnConstraints>
                   <ColumnConstraints hgrow="NEVER" maxWidth="270.0" minWidth="10.0" prefWidth="109.0" />
                   <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" minWidth="10.0" prefWidth="443.0" />
-                  <ColumnConstraints halignment="CENTER" hgrow="NEVER" maxWidth="1.7976931348623157E308" minWidth="10.0" prefWidth="28.0" />
+                  <ColumnConstraints halignment="CENTER" hgrow="NEVER" maxWidth="1.7976931348623157E308" minWidth="10.0" prefWidth="33.0" />
                </columnConstraints>
                <rowConstraints>
                   <RowConstraints />
@@ -56,8 +56,8 @@
    <bottom>
       <HBox alignment="BOTTOM_CENTER" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <Button fx:id="confirmButton" defaultButton="true" mnemonicParsing="false" onAction="#confirmDirectories" text="Potvrdit" />
-            <Button fx:id="exitButton" mnemonicParsing="false" onAction="#exit" text="Odejít" />
+            <Button id="confirmBtn" fx:id="confirmButton" defaultButton="true" mnemonicParsing="false" onAction="#confirmDirectories" text="Potvrdit" />
+            <Button id="cancelBtn" fx:id="exitButton" mnemonicParsing="false" onAction="#exit" text="Odejít" />
          </children>
       </HBox>
    </bottom>

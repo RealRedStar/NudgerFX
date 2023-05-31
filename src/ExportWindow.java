@@ -13,6 +13,9 @@ public class ExportWindow extends Stage {
     public ExportWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\ExportWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load());
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
         this.setMinWidth(650);
         this.setMinHeight(250);
         this.setScene(scene);

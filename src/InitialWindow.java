@@ -15,8 +15,13 @@ public class InitialWindow extends Stage {
     public InitialWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\InitialWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load(), 640, 280);
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
         controller = fxmlLoader.getController();
         controller.fillTextFields();
+        this.setMinWidth(660);
+        this.setMinHeight(320);
         this.setOnCloseRequest(event -> {
             instance = null;
             controller = null;

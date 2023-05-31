@@ -145,7 +145,7 @@ public class GameDirectories {
     }
 
     public static boolean checkValidity(String path) {
-        if (Files.exists(Path.of(path + "\\history")) && Files.exists(Path.of(path + "\\common")) && Files.exists(Path.of(path + "\\gfx")) && Files.exists(Path.of(path + "\\interface")) && Files.exists(Path.of(path + "\\localisation"))) {
+        if (Files.exists(Path.of(path + "\\history")) && Files.exists(Path.of(path + "\\common")) && Files.exists(Path.of(path + "\\gfx")) && Files.exists(Path.of(path + "\\localisation"))) {
             return true;
         }
         return false;

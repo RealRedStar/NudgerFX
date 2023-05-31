@@ -20,11 +20,15 @@ public class MainWindow extends Stage {
         Countries.reloadGameCountries();
     }
 
+
     public MainWindow() throws IOException {
         initData();
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\MainWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load());
-        this.setMinWidth(350);
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
+        this.setMinWidth(450);
         this.setMinHeight(400);
         this.setScene(scene);
         this.setResizable(false);

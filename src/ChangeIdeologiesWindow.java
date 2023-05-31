@@ -15,9 +15,12 @@ public class ChangeIdeologiesWindow extends Stage {
 
     public ChangeIdeologiesWindow(Country country) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\ChangeIdeologiesWindow.fxml").toUri().toURL());
-        Scene scene = new Scene(fxmlLoader.load(), 580, 245);
+        Scene scene = new Scene(fxmlLoader.load(), 580, 290);
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
         this.setMinWidth(600);
-        this.setMinHeight(290);
+        this.setMinHeight(330);
         controller = fxmlLoader.getController();
         this.setOnCloseRequest(event -> {
             instance = null;

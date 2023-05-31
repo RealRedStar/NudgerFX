@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -106,6 +107,11 @@ public class AddNewCountryWindowController {
         flagChooser.getDemocraticFlagView().imageProperty().bindBidirectional(country.democraticFlagProperty());
         flagChooser.getFascistFlagView().imageProperty().bindBidirectional(country.fascistFlagProperty());
         flagChooser.getNeutralFlagView().imageProperty().bindBidirectional(country.neutralFlagProperty());
+
+        if (colorNation.getValue() == null) {
+            colorNation.valueProperty().setValue(Color.BLACK);
+        }
+        statesTableView.refresh();
     }
 
     public void addStateOwned(State state) {
@@ -184,7 +190,7 @@ public class AddNewCountryWindowController {
 //                Files.createDirectory(Path.of(path + "\\history"));
 //            }
 //
-//            if (!Files.exists(Path.of(path + "\\history\\states"))) {
+//            if (!Files.exists(Path.of(path + S"\\history\\states"))) {
 //                Files.createDirectory(Path.of(path + "\\history\\states"));
 //            }
 
@@ -211,8 +217,11 @@ public class AddNewCountryWindowController {
                     alreadyCored = true;
                 }
 
-                if (!States.getWorkStates().contains(state))
-                    States.getWorkStates().add(state);
+                if (!States.getWorkStates().contains(state)) {
+                    State tmp = state.createCopy();
+                    tmp.setFileDirectory(new File(directories.getWorkingDirPath()).getName());
+                    States.getWorkStates().add(tmp);
+                }
 
                 if (!States.getCountriesOwnedStates().containsKey(country.getTag()))
                     States.getCountriesOwnedStates().put(country.getTag(), new ArrayList<>());
@@ -609,7 +618,7 @@ public class AddNewCountryWindowController {
                 boolean insidePolitics = false;
                 boolean done = false;
                 for (String line : countryFile) {
-                    if (line.contains("set_popularities") && !done) {
+                    if (line.contains("set_politics") && !done) {
                         insidePolitics = true;
                     }
 
@@ -786,12 +795,10 @@ public class AddNewCountryWindowController {
 
     @FXML
     void cancel(ActionEvent event) {
+        if (ChangeIdeologiesWindow.getInstance() != null) {
+            ChangeIdeologiesWindow.getController().cancel();
+        }
         AddNewCountryWindow.getInstance().close();
-    }
-
-    @FXML
-    void changeColor(ActionEvent event) {
-
     }
 
     @FXML

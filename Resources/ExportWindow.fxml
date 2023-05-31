@@ -16,8 +16,8 @@
    <bottom>
       <HBox alignment="CENTER" prefHeight="25.0" prefWidth="600.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <Button defaultButton="true" mnemonicParsing="false" onAction="#exportFiles" text="Potvrdit" />
-            <Button mnemonicParsing="false" onAction="#exit" text="Zrušit" />
+            <Button id="confirmBtn" defaultButton="true" mnemonicParsing="false" onAction="#exportFiles" text="Potvrdit" />
+            <Button id="cancelBtn" mnemonicParsing="false" onAction="#exit" text="Zrušit" />
          </children>
       </HBox>
    </bottom>

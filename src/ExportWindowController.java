@@ -54,11 +54,23 @@ public class ExportWindowController {
             return;
         }
 
-        // Rekurzivně přesunout soubory a adresáře
-        exportFiles(sourceDir, targetDir);
+        if (exportFiles(sourceDir, targetDir)) {
+            Alert done = new Alert(Alert.AlertType.INFORMATION);
+            done.setTitle("Operace proběhla úspěšně.");
+            done.setHeaderText("Operace proběhla úspěšně.");
+            done.setContentText("Soubory byly úspěšně exportovány.");
+            done.showAndWait();
+            ExportWindow.getInstance().close();
+        } else {
+            Alert somethingWentWrong = new Alert(Alert.AlertType.ERROR);
+            somethingWentWrong.setTitle("Chyba při exportování souborů");
+            somethingWentWrong.setContentText("Nastala neočekávaná chyba při exportování souborů");
+            somethingWentWrong.setContentText("Ujištěte se, že soubory, které chcete exportovat, nejsou využívány jinými procesy.");
+            somethingWentWrong.showAndWait();
+        }
     }
 
-    void exportFiles(File source, File target) {
+    boolean exportFiles(File source, File target) {
         File[] files = source.listFiles();
         if (files != null) {
             for (File file : files) {
@@ -68,7 +80,7 @@ public class ExportWindowController {
                     try {
                         Files.copy(file.toPath(), newFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        return false;
                     }
                 } else if (file.isDirectory()) {
                     // Rekurzivně přesunout podadresář
@@ -80,11 +92,12 @@ public class ExportWindowController {
                     try {
                         Files.copy(file.toPath(), newFile.toPath());
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        return false;
                     }
                 }
             }
         }
+        return true;
     }
 
     void fillTextFields() {

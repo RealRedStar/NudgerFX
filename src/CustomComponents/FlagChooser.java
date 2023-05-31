@@ -2,29 +2,26 @@ package CustomComponents;
 
 import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.HPos;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
+import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import javax.imageio.ImageIO;
-import javax.imageio.stream.ImageInputStream;
-import javax.imageio.stream.ImageInputStreamImpl;
+
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+
 
 
 public class FlagChooser extends GridPane {
@@ -95,10 +92,17 @@ public class FlagChooser extends GridPane {
     }
 
     private void addToAll() {
-        democraticFlagView.setImage(defaultFlagView.getImage());
-        communistFlagView.setImage(defaultFlagView.getImage());
-        fascistFlagView.setImage(defaultFlagView.getImage());
-        neutralFlagView.setImage(defaultFlagView.getImage());
+        if (isDefaultEmpty()) {
+            democraticFlagView.setImage(null);
+            communistFlagView.setImage(null);
+            fascistFlagView.setImage(null);
+            neutralFlagView.setImage(null);
+        } else {
+            democraticFlagView.setImage(defaultFlagView.getImage());
+            communistFlagView.setImage(defaultFlagView.getImage());
+            fascistFlagView.setImage(defaultFlagView.getImage());
+            neutralFlagView.setImage(defaultFlagView.getImage());
+        }
     }
 
     private void getDefaultFlagComponents() {
@@ -107,17 +111,28 @@ public class FlagChooser extends GridPane {
         defaultFlagView.setFitWidth(82);
         defaultFlagView.setFitHeight(52);
         defaultFlagView.setPreserveRatio(false);
+        StackPane defaultFlagViewPane = new StackPane();
+        defaultFlagViewPane.setId("flagChooserView");
+        defaultFlagViewPane.getChildren().add(defaultFlagView);
+        Button remove = new Button("X");
+        remove.setId("flagChooserRemoveBtn");
+        remove.setOnAction(event -> removeFlag(typeOfFlagView.DEFAULT));
+        remove.setVisible(false);
+        remove.setTranslateX(10);
+        remove.setTranslateY(-10);
         defaultFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
 //                defaultFlagView.setImage(new Image(Objects.requireNonNull(FlagChooser.class.getResourceAsStream("Textures\\no_flag.png"))));
                 try {
                     defaultFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isDefaultEmpty = true;
+                    remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             } else {
                 isDefaultEmpty = false;
+                remove.setVisible(true);
             }
         });
         defaultFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEFAULT));
@@ -129,9 +144,22 @@ public class FlagChooser extends GridPane {
         Button addToAll = new Button(">");
         addToAll.setOnAction(event -> addToAll());
         this.add(label, 0, 0);
-        this.add(defaultFlagView, 0, 1);
+        this.add(defaultFlagViewPane, 0, 1);
+        this.add(remove, 0, 1);
         GridPane.setHalignment(label, HPos.CENTER);
+        GridPane.setHalignment(remove, HPos.RIGHT);
+        GridPane.setValignment(remove, VPos.TOP);
         this.add(addToAll, 1, 1);
+    }
+
+    private void removeFlag(typeOfFlagView type) {
+        switch (type) {
+            case DEFAULT -> defaultFlagView.setImage(null);
+            case DEMOCRATIC -> democraticFlagView.setImage(null);
+            case COMMUNIST -> communistFlagView.setImage(null);
+            case FASCIST -> fascistFlagView.setImage(null);
+            case NEUTRAL -> neutralFlagView.setImage(null);
+        }
     }
 
     private void getDemocraticFlagComponents() {
@@ -140,16 +168,27 @@ public class FlagChooser extends GridPane {
         democraticFlagView.setFitWidth(82);
         democraticFlagView.setFitHeight(52);
         democraticFlagView.setPreserveRatio(false);
+        StackPane democraticFlagViewPane = new StackPane();
+        democraticFlagViewPane.setId("flagChooserView");
+        democraticFlagViewPane.getChildren().add(democraticFlagView);
+        Button remove = new Button("X");
+        remove.setId("flagChooserRemoveBtn");
+        remove.setOnAction(event -> removeFlag(typeOfFlagView.DEMOCRATIC));
+        remove.setVisible(false);
+        remove.setTranslateX(10);
+        remove.setTranslateY(-10);
         democraticFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
                 try {
                     democraticFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isDemocraticEmpty = true;
+                    remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             } else {
                 isDemocraticEmpty = false;
+                remove.setVisible(true);
             }
         });
         democraticFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEMOCRATIC));
@@ -160,7 +199,11 @@ public class FlagChooser extends GridPane {
         }
         this.add(label, 2, 0);
         GridPane.setHalignment(label, HPos.CENTER);
-        this.add(democraticFlagView, 2, 1);
+        this.add(democraticFlagViewPane, 2, 1);
+        this.add(remove, 2, 1);
+        GridPane.setHalignment(label, HPos.CENTER);
+        GridPane.setHalignment(remove, HPos.RIGHT);
+        GridPane.setValignment(remove, VPos.TOP);
     }
 
     private void getCommunistFlagComponents() {
@@ -171,16 +214,27 @@ public class FlagChooser extends GridPane {
         communistFlagView.setFitWidth(82);
         communistFlagView.setFitHeight(52);
         communistFlagView.setPreserveRatio(false);
+        StackPane communistFlagViewPane = new StackPane();
+        communistFlagViewPane.setId("flagChooserView");
+        communistFlagViewPane.getChildren().add(communistFlagView);
+        Button remove = new Button("X");
+        remove.setId("flagChooserRemoveBtn");
+        remove.setOnAction(event -> removeFlag(typeOfFlagView.COMMUNIST));
+        remove.setVisible(false);
+        remove.setTranslateX(10);
+        remove.setTranslateY(-10);
         communistFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
                 try {
                     communistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isCommunistEmpty = true;
+                    remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             } else {
                 isCommunistEmpty = false;
+                remove.setVisible(true);
             }
         });
         communistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.COMMUNIST));
@@ -191,7 +245,10 @@ public class FlagChooser extends GridPane {
         }
         this.add(label, 3, 0);
         GridPane.setHalignment(label, HPos.CENTER);
-        this.add(communistFlagView, 3, 1);
+        this.add(communistFlagViewPane, 3, 1);
+        this.add(remove, 3, 1);
+        GridPane.setHalignment(remove, HPos.RIGHT);
+        GridPane.setValignment(remove, VPos.TOP);
     }
 
     private void getFascistFlagComponents() {
@@ -202,16 +259,27 @@ public class FlagChooser extends GridPane {
         fascistFlagView.setFitWidth(82);
         fascistFlagView.setFitHeight(52);
         fascistFlagView.setPreserveRatio(false);
+        StackPane fascistFlagViewPane = new StackPane();
+        fascistFlagViewPane.setId("flagChooserView");
+        fascistFlagViewPane.getChildren().add(fascistFlagView);
+        Button remove = new Button("X");
+        remove.setId("flagChooserRemoveBtn");
+        remove.setOnAction(event -> removeFlag(typeOfFlagView.FASCIST));
+        remove.setVisible(false);
+        remove.setTranslateX(10);
+        remove.setTranslateY(-10);
         fascistFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
                 try {
                     fascistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isFascistEmpty = true;
+                    remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             } else {
                 isFascistEmpty = false;
+                remove.setVisible(true);
             }
         });
         fascistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.FASCIST));
@@ -222,7 +290,10 @@ public class FlagChooser extends GridPane {
         }
         this.add(label, 4, 0);
         GridPane.setHalignment(label, HPos.CENTER);
-        this.add(fascistFlagView, 4, 1);
+        this.add(fascistFlagViewPane, 4, 1);
+        this.add(remove, 4, 1);
+        GridPane.setHalignment(remove, HPos.RIGHT);
+        GridPane.setValignment(remove, VPos.TOP);
     }
 
     private void getNeutralFlagComponents() {
@@ -233,16 +304,27 @@ public class FlagChooser extends GridPane {
         neutralFlagView.setFitWidth(82);
         neutralFlagView.setFitHeight(52);
         neutralFlagView.setPreserveRatio(false);
+        StackPane neutralFlagViewPane = new StackPane();
+        neutralFlagViewPane.setId("flagChooserView");
+        neutralFlagViewPane.getChildren().add(neutralFlagView);
+        Button remove = new Button("X");
+        remove.setId("flagChooserRemoveBtn");
+        remove.setOnAction(event -> removeFlag(typeOfFlagView.NEUTRAL));
+        remove.setVisible(false);
+        remove.setTranslateX(10);
+        remove.setTranslateY(-10);
         neutralFlagView.imageProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) {
                 try {
                     neutralFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isNeutralEmpty = true;
+                    remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             } else {
                 isNeutralEmpty = false;
+                remove.setVisible(true);
             }
         });
         neutralFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.NEUTRAL));
@@ -253,7 +335,10 @@ public class FlagChooser extends GridPane {
         }
         this.add(label, 5, 0);
         GridPane.setHalignment(label, HPos.CENTER);
-        this.add(neutralFlagView, 5, 1);
+        this.add(neutralFlagViewPane, 5, 1);
+        this.add(remove, 5, 1);
+        GridPane.setHalignment(remove, HPos.RIGHT);
+        GridPane.setValignment(remove, VPos.TOP);
     }
 
     private void changeFlag(typeOfFlagView indexOfFlagViewer) {
@@ -264,9 +349,6 @@ public class FlagChooser extends GridPane {
             File imageFile = fileChooser.showOpenDialog(null);
             BufferedImage bfImage = ImageIO.read(imageFile);
             image = SwingFXUtils.toFXImage(bfImage, null);
-        } catch (Exception e) {
-            System.out.println("Chyba při načítání obrázku");
-        } finally {
             switch (indexOfFlagViewer) {
                 case DEFAULT -> defaultFlagView.setImage(image);
                 case DEMOCRATIC -> democraticFlagView.setImage(image);
@@ -274,6 +356,8 @@ public class FlagChooser extends GridPane {
                 case FASCIST -> fascistFlagView.setImage(image);
                 case NEUTRAL -> neutralFlagView.setImage(image);
             }
+        } catch (Exception e) {
+            System.out.println("Chyba při načítání obrázku");
         }
     }
 

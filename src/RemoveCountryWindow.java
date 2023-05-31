@@ -13,6 +13,9 @@ public class RemoveCountryWindow extends Stage {
     public RemoveCountryWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\RemoveCountryWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load());
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
         this.setMinWidth(450);
         this.setMinHeight(450);
         this.setScene(scene);

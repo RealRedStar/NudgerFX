@@ -59,7 +59,7 @@
                         <Font size="14.0" />
                      </font>
                   </Label>
-                  <ColorPicker fx:id="colorNation" onAction="#changeColor" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <ColorPicker fx:id="colorNation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                   <Label prefHeight="20.0" prefWidth="120.0" text="ID hlavního města:" textAlignment="CENTER" GridPane.rowIndex="3">
                      <font>
                         <Font size="14.0" />
@@ -121,8 +121,8 @@
    <bottom>
       <HBox alignment="CENTER" prefHeight="41.0" prefWidth="580.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <Button fx:id="confirmButton" defaultButton="true" mnemonicParsing="false" onAction="#addNewCountry" text="Potvrdit" />
-            <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#cancel" text="Zrušit" />
+            <Button id="confirmBtn" fx:id="confirmButton" defaultButton="true" mnemonicParsing="false" onAction="#addNewCountry" text="Potvrdit" />
+            <Button id="cancelBtn" fx:id="cancelButton" mnemonicParsing="false" onAction="#cancel" text="Zrušit" />
          </children>
       </HBox>
    </bottom>

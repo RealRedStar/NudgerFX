@@ -22,6 +22,7 @@ public class State {
         this.cores = new SimpleObjectProperty<>(cores);
     }
 
+
     public int getId() {
         return id.get();
     }
@@ -75,16 +76,44 @@ public class State {
         return getName();
     }
 
+    public void setId(int id) {
+        this.id.set(id);
+    }
+
+    public void setName(String name) {
+        this.name.set(name);
+    }
+
+    public void setFile(File file) {
+        this.file.set(file);
+    }
+
+    public void setFileDirectory(String fileDirectory) {
+        this.fileDirectory.set(fileDirectory);
+    }
+
+    public void setOwner(String owner) {
+        this.owner.set(owner);
+    }
+
+    public void setCores(ArrayList<String> cores) {
+        this.cores.set(cores);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         State state = (State) o;
-        return Objects.equals(getId(), state.getId()) && Objects.equals(getName(), state.getName()) && Objects.equals(getFileDirectory(), state.getFileDirectory());
+        return Objects.equals(getId(), state.getId()) && Objects.equals(getName(), state.getName());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getId(), getName(), getFileDirectory());
+    }
+
+    public State createCopy() {
+        return new State(getId(), getName(), getFile(), getOwner(), getCores());
     }
 }

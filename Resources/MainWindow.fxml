@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="400.0" prefWidth="329.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="MainWindowController">
+<BorderPane prefHeight="300.0" prefWidth="394.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="MainWindowController">
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
@@ -35,9 +35,9 @@
       </MenuBar>
    </top>
    <center>
-      <VBox alignment="TOP_CENTER" prefHeight="371.0" prefWidth="329.0" spacing="5.0" BorderPane.alignment="CENTER">
+      <VBox alignment="TOP_CENTER" prefHeight="371.0" prefWidth="433.0" spacing="5.0" BorderPane.alignment="CENTER">
          <children>
-            <Label text="NudgerFX">
+            <Label alignment="TOP_CENTER" text="NudgerFX">
                <font>
                   <Font name="System Bold" size="36.0" />
                </font>
@@ -49,13 +49,6 @@
             </Label>
             <Button fx:id="createCountryBtn" mnemonicParsing="false" onAction="#openNewCountryWin" prefWidth="150.0" text="Vytvořit/upravit národ" />
             <Button fx:id="removeCountryBtn" mnemonicParsing="false" onAction="#openRemoveCountryWin" prefHeight="25.0" prefWidth="150.0" text="Smazat národ" />
-            <Label text="Modifikace postav:">
-               <font>
-                  <Font name="System Bold" size="18.0" />
-               </font>
-            </Label>
-            <Button mnemonicParsing="false" prefWidth="150.0" text="Vytvořit/upravit postavu" />
-            <Button mnemonicParsing="false" prefWidth="150.0" text="Smazat postavu" />
             <Label text="Ostatní:">
                <font>
                   <Font name="System Bold" size="18.0" />

@@ -14,6 +14,9 @@ public class AddNewCountryWindow extends Stage {
     public AddNewCountryWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\AddNewCountryWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load(), 820, 570);
+        String css = "Resources\\Styles.css";
+        scene.getStylesheets().clear();
+        scene.getStylesheets().add(Path.of(css).toUri().toString());
         this.setScene(scene);
         this.setTitle("Vytvořit nový národ");
         this.setMinHeight(570);
