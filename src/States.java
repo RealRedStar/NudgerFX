@@ -20,7 +20,9 @@ public class States {
     private static final GameDirectories directories = GameDirectories.getInstance();
 
     public static void reloadWorkStates() {
-        if (workStates != null) {
+        File[] files = new File(directories.getWorkingDirPath() + "\\history\\states").listFiles();
+
+        if (workStates != null && files != null && files.length == workStates.size()) {
             return;
         }
 
@@ -28,7 +30,7 @@ public class States {
         countriesOwnedStates = new Hashtable<>();
         countriesCoreStates = new Hashtable<>();
 
-        File[] files = new File(directories.getWorkingDirPath() + "\\history\\states").listFiles();
+
         if (files != null && files.length > 0) {
             for (File file : files) {
                 int stateId = getId(file);
@@ -52,13 +54,15 @@ public class States {
     }
 
     public static void reloadGameStates() {
-        if (gameStates != null) {
+        File[] files = new File(directories.getGamePath() + "\\history\\states").listFiles();
+
+        if (gameStates != null && files != null && files.length == gameStates.size()) {
             return;
         }
 
         gameStates = FXCollections.observableArrayList();
 
-        File[] files = new File(directories.getGamePath() + "\\history\\states").listFiles();
+
         if (files != null && files.length > 0) {
             for (File file : files) {
                 int stateId = getId(file);

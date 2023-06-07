@@ -15,20 +15,20 @@
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
-          <Menu mnemonicParsing="false" text="_Soubor">
+          <Menu fx:id="filesMenu" mnemonicParsing="false" text="_Soubor">
             <items>
-                  <MenuItem onAction="#exportFiles" text="_Exportovat soubory" />
-                  <MenuItem onAction="#openSettings" text="_Nastavení" />
+                  <MenuItem fx:id="exportFilesMenuItem" onAction="#exportFiles" text="_Exportovat soubory" />
+                  <MenuItem fx:id="settingsMenuItem" onAction="#openSettings" text="_Nastavení" />
                   <SeparatorMenuItem mnemonicParsing="false" />
-              <MenuItem onAction="#exit" text="_Zavřít">
+              <MenuItem fx:id="closeMenuItem" onAction="#exit" text="_Zavřít">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="F4" control="UP" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator></MenuItem>
             </items>
           </Menu>
-          <Menu text="_Pomoc">
+          <Menu fx:id="helpMenu" text="_Pomoc">
             <items>
-              <MenuItem onAction="#aboutApp" text="O _aplikaci" />
+              <MenuItem fx:id="aboutAppMenuItem" onAction="#aboutApp" text="O _aplikaci" />
             </items>
           </Menu>
         </menus>
@@ -37,25 +37,25 @@
    <center>
       <VBox alignment="TOP_CENTER" prefHeight="371.0" prefWidth="433.0" spacing="5.0" BorderPane.alignment="CENTER">
          <children>
-            <Label alignment="TOP_CENTER" text="NudgerFX">
+            <Label fx:id="nudgerFXLabel" alignment="TOP_CENTER" text="NudgerFX">
                <font>
                   <Font name="System Bold" size="36.0" />
                </font>
             </Label>
-            <Label text="Modifikace zemí:">
+            <Label fx:id="countryModdingLabel" text="Modifikace zemí:">
                <font>
                   <Font name="System Bold" size="18.0" />
                </font>
             </Label>
-            <Button fx:id="createCountryBtn" mnemonicParsing="false" onAction="#openNewCountryWin" prefWidth="150.0" text="Vytvořit/upravit národ" />
-            <Button fx:id="removeCountryBtn" mnemonicParsing="false" onAction="#openRemoveCountryWin" prefHeight="25.0" prefWidth="150.0" text="Smazat národ" />
-            <Label text="Ostatní:">
+            <Button fx:id="createCountryBtn" mnemonicParsing="false" onAction="#openNewCountryWin" prefWidth="200.0" text="Vytvořit/upravit národ" />
+            <Button fx:id="removeCountryBtn" mnemonicParsing="false" onAction="#openRemoveCountryWin" prefHeight="25.0" prefWidth="200.0" text="Smazat národ" />
+            <Label fx:id="otherLabel" text="Ostatní:">
                <font>
                   <Font name="System Bold" size="18.0" />
                </font>
             </Label>
-            <Button mnemonicParsing="false" onAction="#exportFiles" prefWidth="150.0" text="Exportovat soubory" />
-            <Button mnemonicParsing="false" onAction="#openSettings" prefWidth="150.0" text="Nastavení" />
+            <Button fx:id="exportFilesWinBtn" mnemonicParsing="false" onAction="#exportFiles" prefWidth="200.0" text="Exportovat soubory" />
+            <Button fx:id="settingsBtn" mnemonicParsing="false" onAction="#openSettings" prefWidth="200.0" text="Nastavení" />
          </children>
       </VBox>
    </center>

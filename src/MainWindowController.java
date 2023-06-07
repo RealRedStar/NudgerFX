@@ -12,6 +12,8 @@ public class MainWindowController {
     @FXML
     private Button createCountryBtn;
 
+    private static final Translations translations = Translations.getInstance();
+
     @FXML
     void openNewCountryWin(ActionEvent event) {
         try {
@@ -42,10 +44,9 @@ public class MainWindowController {
 
     public void aboutApp(ActionEvent event) {
         Alert info = new Alert(Alert.AlertType.INFORMATION);
-        info.setTitle("O aplikaci");
-        info.setHeaderText("NudgerFX");
-        info.setContentText("NudgerFX je aplikace určená pro tvorbu modifikací do hry Hearts of Iron IV. \n" +
-                "Aplikaci vytvořil student Fakulty aplikovaných věd Západočeské univerzity v Plzni Ondřej Moravcsík.");
+        info.setTitle(translations.getText("infoTitle"));
+        info.setHeaderText(translations.getText("infoHeader"));
+        info.setContentText(translations.getText("infoText"));
         info.showAndWait();
     }
 

@@ -29,6 +29,8 @@ public class ChangeIdeologiesController {
 
     private Country country;
 
+    private static final Translations translations = Translations.getInstance();
+
     void initSpinners() {
         democraticSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, country.getDemocraticSupport()));
         democraticSpinner.getValueFactory().setConverter(new SpinnerValidator());
@@ -109,11 +111,11 @@ public class ChangeIdeologiesController {
         int sum = democraticSpinner.getValue() + communistSpinner.getValue() + fascistSpinner.getValue() + neutralitySpinner.getValue();
 
         if (sum != 100) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Nesprávné hodnoty ideologiích");
-            alert.setHeaderText("Nesprávné hodnoty ideologiích");
-            alert.setContentText("Součet všech popularit jednotlivých ideologiích musí být přesně 100 %!");
-            alert.showAndWait();
+            Alert invalidSumAlert = new Alert(Alert.AlertType.WARNING);
+            invalidSumAlert.setTitle(translations.getText("invalidSumAlertTitle"));
+            invalidSumAlert.setHeaderText(translations.getText("invalidSumAlertHeader"));
+            invalidSumAlert.setContentText(translations.getText("invalidSumAlertText"));
+            invalidSumAlert.showAndWait();
             return false;
         }
 

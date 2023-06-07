@@ -8,6 +8,7 @@ import java.nio.file.Path;
 public class ExportWindow extends Stage {
     private static ExportWindowController controller;
     private static ExportWindow instance;
+    private static final Translations translations = Translations.getInstance();
 
 
     public ExportWindow() throws IOException {
@@ -19,18 +20,22 @@ public class ExportWindow extends Stage {
         this.setMinWidth(650);
         this.setMinHeight(250);
         this.setScene(scene);
-        this.setTitle("Exportovat soubory");
+        this.setTitle(translations.getText("ExportWindowTitle"));
         this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
         this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         controller = fxmlLoader.getController();
         controller.fillTextFields();
         instance = this;
+        translations.changeLanguage(this);
     }
 
     public static ExportWindowController getController() {

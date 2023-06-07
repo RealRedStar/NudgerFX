@@ -1,12 +1,12 @@
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.DirectoryChooser;
 
 import java.io.File;
+import java.util.Locale;
+import java.util.Objects;
 
 public class InitialWindowController {
 
@@ -18,6 +18,9 @@ public class InitialWindowController {
 
     @FXML
     public Button chooseDirBtn3;
+
+    @FXML
+    public ComboBox<Languages> languageBox;
 
 
     @FXML
@@ -44,24 +47,54 @@ public class InitialWindowController {
     @FXML
     private TextField workingDirectoryTXT;
 
+    private final GameDirectories directories = GameDirectories.getInstance();
+
+    private final static Translations translations = Translations.getInstance();
+
+    private Languages language;
+
     @FXML
     void confirmDirectories(ActionEvent event) {
         if (!GameDirectories.checkValidity(mainDirectoryTXT.getText())) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Nesprávná cesta hlavního adresáře hry.");
-            alert.setHeaderText("Cesta k hlavnímu adresáři neobsahuje herní soubory.");
-            alert.setContentText("Ujištěte se, zda je cesta správná a zda adresář obsahuje všechny herní soubory a složky.");
-            alert.showAndWait();
+            Alert invalidGameDirectory = new Alert(Alert.AlertType.WARNING);
+            invalidGameDirectory.setTitle(translations.getText("invalidGameDirectoryTitle"));
+            invalidGameDirectory.setHeaderText(translations.getText("invalidGameDirectoryHeader"));
+            invalidGameDirectory.setContentText(translations.getText("invalidGameDirectoryText"));
+            invalidGameDirectory.showAndWait();
             return;
         }
 
+        
         GameDirectories.setDirectories(mainDirectoryTXT.getText(), workingDirectoryTXT.getText(), modDirectoryTXT.getText());
+        directories.setLanguage(language);
         GameDirectories.saveDirectories();
-        Countries.reloadWorkCountries();
-        Countries.reloadGameCountries();
         States.reloadWorkStates();
         States.reloadGameStates();
+        Countries.reloadWorkCountries();
+        Countries.reloadGameCountries();
         InitialWindow.getInstance().close();
+    }
+
+    void initLanguageBox() {
+        languageBox.setItems(FXCollections.observableArrayList(Languages.values()));
+        if (directories.getLanguage() != null) {
+            languageBox.setValue(directories.getLanguage());
+        } else {
+            languageBox.setValue(Languages.ENGLISH);
+        }
+
+        setLanguage();
+    }
+
+    @FXML
+    void setLanguage() {
+        language = languageBox.getValue();
+        switch (language) {
+            case ENGLISH -> translations.setLocale(new Locale("en", "UK"));
+            case CZECH -> translations.setLocale(new Locale("cs", "CZ"));
+        }
+
+        translations.changeLanguage();
     }
 
     @FXML
@@ -89,11 +122,10 @@ public class InitialWindowController {
     }
 
     void fillTextFields() {
-        if (GameDirectories.getInstance() == null) {
+        if (Objects.equals(directories.getGamePath(), "") && Objects.equals(directories.getWorkingDirPath(), "")) {
             mainDirectoryTXT.setText(GameDirectories.tryToGetDefaultGameDir());
             workingDirectoryTXT.setText(GameDirectories.tryToGetDefaultWorkingDir());
         } else {
-            GameDirectories directories = GameDirectories.getInstance();
             mainDirectoryTXT.setText(directories.getGamePath());
             workingDirectoryTXT.setText(directories.getWorkingDirPath());
             modDirectoryTXT.setText(directories.getModDirPath());

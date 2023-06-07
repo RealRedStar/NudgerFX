@@ -11,6 +11,7 @@ public class InitialWindow extends Stage {
     private static InitialWindowController controller = null;
 
     private static InitialWindow instance = null;
+    private static final Translations translations = Translations.getInstance();
 
     public InitialWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\InitialWindow.fxml").toUri().toURL());
@@ -23,16 +24,21 @@ public class InitialWindow extends Stage {
         this.setMinWidth(660);
         this.setMinHeight(320);
         this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
         this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         this.setScene(scene);
-        this.setTitle("Prvotní nastavení");
+        this.setTitle(translations.getText("InitialWindowTitle"));
         instance = this;
+        controller.initLanguageBox();
+        translations.changeLanguage(this);
     }
 
     public static InitialWindow getInstance() {

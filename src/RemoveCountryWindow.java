@@ -9,6 +9,7 @@ public class RemoveCountryWindow extends Stage {
 
     private static RemoveCountryWindow instance = null;
     private static RemoveCountryWindowController controller = null;
+    private static final Translations translations = Translations.getInstance();
 
     public RemoveCountryWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\RemoveCountryWindow.fxml").toUri().toURL());
@@ -19,18 +20,22 @@ public class RemoveCountryWindow extends Stage {
         this.setMinWidth(450);
         this.setMinHeight(450);
         this.setScene(scene);
-        this.setTitle("Smazat národ");
+        this.setTitle(translations.getText("RemoveCountryWindowTitle"));
         this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
         this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         controller = fxmlLoader.getController();
         instance = this;
         controller.reloadCountries();
+        translations.changeLanguage(this);
     }
 
     public static RemoveCountryWindow getInstance() {

@@ -12,6 +12,7 @@ public class MainWindow extends Stage {
 
     private static MainWindowController controller;
     private static MainWindow instance;
+    private static final Translations translations = Translations.getInstance();
 
     private void initData() {
         States.reloadWorkStates();
@@ -32,17 +33,21 @@ public class MainWindow extends Stage {
         this.setMinHeight(400);
         this.setScene(scene);
         this.setResizable(false);
-        this.setTitle("NudgerFX - Ondřej Moravcsík A22B0103P");
+        this.setTitle(translations.getText("MainWindowTitle"));
         this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
         this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         controller = fxmlLoader.getController();
         instance = this;
+        translations.changeLanguage(this);
     }
 
     public static MainWindowController getController() {

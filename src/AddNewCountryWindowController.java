@@ -10,6 +10,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.Priority;
 import javafx.scene.paint.Color;
 
 import javax.imageio.ImageIO;
@@ -80,6 +82,8 @@ public class AddNewCountryWindowController {
 
     private final GameDirectories directories;
 
+    Translations translations = Translations.getInstance();
+
 
     public AddNewCountryWindowController() {
         directories = GameDirectories.getInstance();
@@ -111,6 +115,11 @@ public class AddNewCountryWindowController {
         if (colorNation.getValue() == null) {
             colorNation.valueProperty().setValue(Color.BLACK);
         }
+//        for (int columnIndex = 0; columnIndex < flagChooser.getColumnCount(); columnIndex++) {
+//            ColumnConstraints columnConstraints = new ColumnConstraints();
+//            columnConstraints.setHgrow(Priority.NEVER); // Nastavení, aby se sloupec neroztahoval
+//            flagChooser.getColumnConstraints().add(columnConstraints);
+//        }
         statesTableView.refresh();
     }
 
@@ -287,142 +296,203 @@ public class AddNewCountryWindowController {
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags"));
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\medium"));
             Files.createDirectories(Path.of(directories.getWorkingDirPath() + "\\gfx\\flags\\small"));
+            String flagsPath = directories.getWorkingDirPath() + "\\gfx\\flags";
+            String command;
+            Process process;
 
             if (country.getDefaultFlag() != null && !flagChooser.isDefaultEmpty()) {
-                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
-                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
 
-                Graphics2D g = bigFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 82, 52, null);
-                g.dispose();
 
-                g = mediumFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 41, 26, null);
-                g.dispose();
-
-                g = smallFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 10, 7, null);
-                g.dispose();
-
-                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + ".tga");
-                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + ".tga");
-                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + ".tga");
-
-                ImageIO.write(bigFlag, "TGA", bigFlagFile);
-                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\" + country.getTag() + ".tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\medium\\" + country.getTag() + ".tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\small\\" + country.getTag() + ".tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+//
+//
+//                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//
+//                Graphics2D g = bigFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 82, 52, null);
+//                g.dispose();
+//
+//                g = mediumFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 41, 26, null);
+//                g.dispose();
+//
+//                g = smallFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 10, 7, null);
+//                g.dispose();
+//
+//                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + ".tga");
+//                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + ".tga");
+//                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + ".tga");
+//
+//                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+//                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+//                ImageIO.write(smallFlag, "TGA", smallFlagFile);
             }
 
             if (country.getDemocraticFlag() != null && !flagChooser.isDemocraticEmpty()) {
-                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDemocraticFlag(), null);
-                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
 
-                Graphics2D g = bigFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 82, 52, null);
-                g.dispose();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\" + country.getTag() + "_democratic.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_democratic.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_democratic.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
 
-                g = mediumFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 41, 26, null);
-                g.dispose();
 
-                g = smallFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 10, 7, null);
-                g.dispose();
-
-                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_democratic.tga");
-                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_democratic.tga");
-                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_democratic.tga");
-
-                ImageIO.write(bigFlag, "TGA", bigFlagFile);
-                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+//                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDemocraticFlag(), null);
+//                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//
+//                Graphics2D g = bigFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 82, 52, null);
+//                g.dispose();
+//
+//                g = mediumFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 41, 26, null);
+//                g.dispose();
+//
+//                g = smallFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 10, 7, null);
+//                g.dispose();
+//
+//                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_democratic.tga");
+//                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_democratic.tga");
+//                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_democratic.tga");
+//
+//                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+//                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+//                ImageIO.write(smallFlag, "TGA", smallFlagFile);
             }
 
             if (country.getCommunistFlag() != null && !flagChooser.isCommunistEmpty()) {
-                BufferedImage flag = SwingFXUtils.fromFXImage(country.getCommunistFlag(), null);
-                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
 
-                Graphics2D g = bigFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 82, 52, null);
-                g.dispose();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\" + country.getTag() + "_communism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_communism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_communism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
 
-                g = mediumFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 41, 26, null);
-                g.dispose();
-
-                g = smallFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 10, 7, null);
-                g.dispose();
-
-                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_communism.tga");
-                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_communism.tga");
-                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_communism.tga");
-
-                ImageIO.write(bigFlag, "TGA", bigFlagFile);
-                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+//                BufferedImage flag = SwingFXUtils.fromFXImage(country.getCommunistFlag(), null);
+//                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//
+//                Graphics2D g = bigFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 82, 52, null);
+//                g.dispose();
+//
+//                g = mediumFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 41, 26, null);
+//                g.dispose();
+//
+//                g = smallFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 10, 7, null);
+//                g.dispose();
+//
+//                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_communism.tga");
+//                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_communism.tga");
+//                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_communism.tga");
+//
+//                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+//                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+//                ImageIO.write(smallFlag, "TGA", smallFlagFile);
             }
 
             if (country.getFascistFlag() != null && !flagChooser.isFascistEmpty()) {
-                BufferedImage flag = SwingFXUtils.fromFXImage(country.getFascistFlag(), null);
-                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
 
-                Graphics2D g = bigFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 82, 52, null);
-                g.dispose();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\" + country.getTag() + "_fascism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_fascism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_fascism.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
 
-                g = mediumFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 41, 26, null);
-                g.dispose();
-
-                g = smallFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 10, 7, null);
-                g.dispose();
-
-                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_fascism.tga");
-                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_fascism.tga");
-                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_fascism.tga");
-
-                ImageIO.write(bigFlag, "TGA", bigFlagFile);
-                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+//                BufferedImage flag = SwingFXUtils.fromFXImage(country.getFascistFlag(), null);
+//                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//
+//                Graphics2D g = bigFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 82, 52, null);
+//                g.dispose();
+//
+//                g = mediumFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 41, 26, null);
+//                g.dispose();
+//
+//                g = smallFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 10, 7, null);
+//                g.dispose();
+//
+//                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_fascism.tga");
+//                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_fascism.tga");
+//                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_fascism.tga");
+//
+//                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+//                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+//                ImageIO.write(smallFlag, "TGA", smallFlagFile);
             }
 
             if (country.getNeutralFlag() != null && !flagChooser.isNeutralEmpty()) {
-                BufferedImage flag = SwingFXUtils.fromFXImage(country.getNeutralFlag(), null);
-                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
-                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
 
-                Graphics2D g = bigFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 82, 52, null);
-                g.dispose();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\" + country.getTag() + "_neutrality.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_neutrality.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
+                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_neutrality.tga");
+                process = Runtime.getRuntime().exec(command);
+                process.waitFor();
 
-                g = mediumFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 41, 26, null);
-                g.dispose();
-
-                g = smallFlag.createGraphics();
-                g.drawImage(flag, 0, 0, 10, 7, null);
-                g.dispose();
-
-                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_neutrality.tga");
-                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_neutrality.tga");
-                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_neutrality.tga");
-
-                ImageIO.write(bigFlag, "TGA", bigFlagFile);
-                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
-                ImageIO.write(smallFlag, "TGA", smallFlagFile);
+//                BufferedImage flag = SwingFXUtils.fromFXImage(country.getNeutralFlag(), null);
+//                BufferedImage bigFlag = new BufferedImage(82, 52, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage mediumFlag = new BufferedImage(41, 26, BufferedImage.TYPE_INT_ARGB);
+//                BufferedImage smallFlag = new BufferedImage(10, 7, BufferedImage.TYPE_INT_ARGB);
+//
+//                Graphics2D g = bigFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 82, 52, null);
+//                g.dispose();
+//
+//                g = mediumFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 41, 26, null);
+//                g.dispose();
+//
+//                g = smallFlag.createGraphics();
+//                g.drawImage(flag, 0, 0, 10, 7, null);
+//                g.dispose();
+//
+//                File bigFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\" + country.getTag() + "_neutrality.tga");
+//                File mediumFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\medium\\" + country.getTag() + "_neutrality.tga");
+//                File smallFlagFile = new File(directories.getWorkingDirPath() + "\\gfx\\flags\\small\\" + country.getTag() + "_neutrality.tga");
+//
+//                ImageIO.write(bigFlag, "TGA", bigFlagFile);
+//                ImageIO.write(mediumFlag, "TGA", mediumFlagFile);
+//                ImageIO.write(smallFlag, "TGA", smallFlagFile);
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -605,7 +675,6 @@ public class AddNewCountryWindowController {
             }
 
 
-
             boolean containsPolitics = false;
             for (String line : countryFile) {
                 if (line.contains("set_politics")) {
@@ -696,7 +765,6 @@ public class AddNewCountryWindowController {
             bf.close();
 
 
-
             Countries.getWorkCountries().remove(country);
             Countries.getWorkCountries().add(country.createCopy());
             if (!Countries.getTags().contains(country.getTag()))
@@ -705,8 +773,8 @@ public class AddNewCountryWindowController {
             reloadCountries();
 
             Alert allDone = new Alert(Alert.AlertType.INFORMATION);
-            allDone.setTitle("Národ byl vytvořen");
-            allDone.setHeaderText("Národ byl úspěšně vytvořen");
+            allDone.setTitle(translations.getText("allDoneCountryTitle"));
+            allDone.setHeaderText(translations.getText("allDoneCountryHeader"));
             allDone.showAndWait();
         } catch (IOException e) {
             e.printStackTrace();
@@ -717,9 +785,9 @@ public class AddNewCountryWindowController {
         /* Kontrola, zda Tag obsahuje přesně 3 znaky a zda není prázdný */
         if (!tagTXT.getText().matches("^[a-zA-Z]{3}$")) {
             Alert wrongTag = new Alert(Alert.AlertType.WARNING);
-            wrongTag.setTitle("Špatně formátovaný tag");
-            wrongTag.setHeaderText("Tag nesplňuje požadavky");
-            wrongTag.setContentText("Tag se musí skládat ze 3 písmen a nesmí obsahovat žádné číslice, a nebo speciální znaky!");
+            wrongTag.setTitle(translations.getText("wrongTagTitle"));
+            wrongTag.setHeaderText(translations.getText("wrongTagHeader"));
+            wrongTag.setContentText(translations.getText("wrongTagText"));
             wrongTag.showAndWait();
             return false;
         }
@@ -728,9 +796,9 @@ public class AddNewCountryWindowController {
         for (Country country : Countries.getAllCountries()) {
             if (Objects.equals(country.getTag(), tagTXT.getText())) {
                 Alert similarTag = new Alert(Alert.AlertType.CONFIRMATION);
-                similarTag.setTitle("Národ s daným tagem již existuje");
-                similarTag.setHeaderText("Národ s daným tagem již existuje");
-                similarTag.setContentText("Vytvoří se nové soubory s existujícím národem v pracovním adresáři. Pokud se již národ v adresáři nachází, přepíše se. \nChcete pokračovat?");
+                similarTag.setTitle(translations.getText("similarTagTitle"));
+                similarTag.setHeaderText(translations.getText("similarTagHeader"));
+                similarTag.setContentText(translations.getText("similarTagText"));
                 Optional<ButtonType> button = similarTag.showAndWait();
                 if (button.isPresent() && button.get() != ButtonType.OK) {
                     return false;
@@ -743,9 +811,9 @@ public class AddNewCountryWindowController {
         /* Kontrola, zda název nového národa není prázdný */
         if (!nameTXT.getText().matches("^[a-zA-Z]+$")) {
             Alert wrongName = new Alert(Alert.AlertType.WARNING);
-            wrongName.setTitle("Špatně formátovaný název národa");
-            wrongName.setHeaderText("Název nesplňuje požadavky");
-            wrongName.setContentText("Název se musí skládat pouze z velkých a malých písmen a nesmí být prázdný!");
+            wrongName.setTitle(translations.getText("wrongNameTitle"));
+            wrongName.setHeaderText(translations.getText("wrongNameHeader"));
+            wrongName.setContentText(translations.getText("wrongNameText"));
             wrongName.showAndWait();
             return false;
         }
@@ -755,9 +823,9 @@ public class AddNewCountryWindowController {
             /* Kontrola, zda je v TextFieldu pouze a jenom číslo (očekává se ID státu) */
             if (!capitalTXT.getText().matches("^[0-9]+$")) {
                 Alert wrongCapital = new Alert(Alert.AlertType.WARNING);
-                wrongCapital.setTitle("Špatně formátovaný ID hlavního města");
-                wrongCapital.setHeaderText("ID hlavního města nesplňuje požadavky");
-                wrongCapital.setContentText("ID musí být celočíselný údaj indikující číslo státu, který bude použit jako hlavní město národa!");
+                wrongCapital.setTitle(translations.getText("wrongCapitalTitle"));
+                wrongCapital.setHeaderText(translations.getText("wrongCapitalHeader"));
+                wrongCapital.setContentText(translations.getText("wrongCapitalText"));
                 wrongCapital.showAndWait();
                 return false;
             }
@@ -769,12 +837,20 @@ public class AddNewCountryWindowController {
                     break;
                 }
             }
+            for (State state : country.getCoreStates()) {
+                if (found)
+                    break;
+                if (state.getId() == Integer.parseInt(capitalTXT.getText())) {
+                    found = true;
+                    break;
+                }
+            }
 
             if (!found) {
                 Alert capitalNotFound = new Alert(Alert.AlertType.WARNING);
-                capitalNotFound.setTitle("Národ vybraný stát nevlastní");
-                capitalNotFound.setHeaderText("Národ vybraný stát nevlastní");
-                capitalNotFound.setContentText("Národ nevlastní stát dle vybraného ID, nebo stát s vybraným ID neexistuje!");
+                capitalNotFound.setTitle(translations.getText("capitalNotFoundTitle"));
+                capitalNotFound.setHeaderText(translations.getText("capitalNotFoundHeader"));
+                capitalNotFound.setContentText(translations.getText("capitalNotFoundText"));
                 capitalNotFound.showAndWait();
                 return false;
             }
@@ -783,9 +859,9 @@ public class AddNewCountryWindowController {
         /* Kontrola, zda barva náhodou není null */
         if (colorNation.getValue() == null) {
             Alert wrongColor = new Alert(Alert.AlertType.WARNING);
-            wrongColor.setTitle("Nesprávná barva");
-            wrongColor.setHeaderText("Nesprávná barva");
-            wrongColor.setContentText("Barva nesmí být prázdná!");
+            wrongColor.setTitle(translations.getText("wrongColorTitle"));
+            wrongColor.setHeaderText(translations.getText("wrongColorHeader"));
+            wrongColor.setContentText(translations.getText("wrongColorText"));
             wrongColor.showAndWait();
             return false;
         }

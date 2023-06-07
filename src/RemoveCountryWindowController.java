@@ -20,6 +20,8 @@ public class RemoveCountryWindowController {
     @FXML
     private Button removeBtn;
 
+    private static final Translations translations = Translations.getInstance();
+
     void reloadCountries() {
         ObservableList<Country> list = FXCollections.observableArrayList();
         countriesList.setItems(Countries.getWorkCountries());
@@ -34,9 +36,9 @@ public class RemoveCountryWindowController {
     void removeCountry(ActionEvent event) {
         if (countriesList.getSelectionModel().getSelectedItems().size() == 0) {
             Alert nothingSelected = new Alert(Alert.AlertType.WARNING);
-            nothingSelected.setTitle("Nebyl vybrán žádný národ pro odstranění");
-            nothingSelected.setHeaderText("Nebyl vybrán žádný národ pro odstranění");
-            nothingSelected.setContentText("Vyberte prosím národ ze seznamu, který chcete odstranit!");
+            nothingSelected.setTitle(translations.getText("nothingSelectedTitle"));
+            nothingSelected.setHeaderText(translations.getText("nothingSelectedHeader"));
+            nothingSelected.setContentText(translations.getText("nothingSelectedText"));
             nothingSelected.showAndWait();
             return;
         }
@@ -44,9 +46,9 @@ public class RemoveCountryWindowController {
 
         Country toBeRemoved = countriesList.getSelectionModel().getSelectedItem();
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Potvrzení akce");
-        confirm.setHeaderText("Opravdu chcete odstranit vybraný národ?");
-        confirm.setContentText("Následující akce vymaže z pracovního adresáře všechny soubory spojené s vybraným národem. \nTato akce je nevratná!");
+        confirm.setTitle(translations.getText("confirmRemoveTitle"));
+        confirm.setHeaderText(translations.getText("confirmRemoveHeader"));
+        confirm.setContentText(translations.getText("confirmRemoveText"));
         Optional<ButtonType> button = confirm.showAndWait();
         if (button.isPresent() && button.get() == ButtonType.OK) {
             Countries.remove(toBeRemoved);

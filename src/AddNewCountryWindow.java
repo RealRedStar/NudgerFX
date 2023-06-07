@@ -11,6 +11,8 @@ public class AddNewCountryWindow extends Stage {
 
     private static AddNewCountryWindow instance = null;
 
+    private static final Translations translations = Translations.getInstance();
+
     public AddNewCountryWindow() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\AddNewCountryWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load(), 820, 570);
@@ -18,17 +20,27 @@ public class AddNewCountryWindow extends Stage {
         scene.getStylesheets().clear();
         scene.getStylesheets().add(Path.of(css).toUri().toString());
         this.setScene(scene);
-        this.setTitle("Vytvořit nový národ");
+        this.setTitle(translations.getText("AddNewCountryWindowTitle"));
         this.setMinHeight(570);
         this.setMinWidth(820);
-        this.setOnCloseRequest(event -> instance = null);
-        this.setOnHiding(event -> instance = null);
+        this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
+            instance = null;
+            controller = null;
+        });
+        this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
+            instance = null;
+            controller = null;
+        });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         controller = fxmlLoader.getController();
         controller.reloadStates(false);
         controller.reloadCountries();
         controller.initTable();
         controller.bindComponents();
         instance = this;
+        translations.changeLanguage(this);
     }
 
     public static AddNewCountryWindowController getController() {

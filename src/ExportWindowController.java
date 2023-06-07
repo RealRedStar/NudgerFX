@@ -24,7 +24,9 @@ public class ExportWindowController {
     @FXML
     private TextField toTXT;
 
-    GameDirectories directories = GameDirectories.getInstance();
+    private static final GameDirectories directories = GameDirectories.getInstance();
+
+    private static final Translations translations = Translations.getInstance();
 
     @FXML
     void exit(ActionEvent event) {
@@ -38,35 +40,35 @@ public class ExportWindowController {
 
         if (!sourceDir.exists() || !sourceDir.isDirectory()) {
             Alert badSource = new Alert(Alert.AlertType.WARNING);
-            badSource.setTitle("Chybná zdrojová cesta");
-            badSource.setHeaderText("Chybná zdrojová cesta");
-            badSource.setContentText("Zdrojový adresář neexistuje nebo není adresářem!");
+            badSource.setTitle(translations.getText("badSourceTitle"));
+            badSource.setHeaderText(translations.getText("badSourceHeader"));
+            badSource.setContentText(translations.getText("badSourceText"));
             badSource.showAndWait();
             return;
         }
 
         if (!targetDir.exists() || !targetDir.isDirectory()) {
             Alert badTarget = new Alert(Alert.AlertType.WARNING);
-            badTarget.setTitle("Chybná cílová cesta");
-            badTarget.setHeaderText("Chybná cílová cesta");
-            badTarget.setContentText("Cílový adresář neexistuje nebo není adresářem!");
+            badTarget.setTitle(translations.getText("badTargetTitle"));
+            badTarget.setHeaderText(translations.getText("badTargetHeader"));
+            badTarget.setContentText(translations.getText("badTargetText"));
             badTarget.showAndWait();
             return;
         }
 
         if (exportFiles(sourceDir, targetDir)) {
-            Alert done = new Alert(Alert.AlertType.INFORMATION);
-            done.setTitle("Operace proběhla úspěšně.");
-            done.setHeaderText("Operace proběhla úspěšně.");
-            done.setContentText("Soubory byly úspěšně exportovány.");
-            done.showAndWait();
+            Alert exportDone = new Alert(Alert.AlertType.INFORMATION);
+            exportDone.setTitle(translations.getText("exportDoneTitle"));
+            exportDone.setHeaderText(translations.getText("exportDoneHeader"));
+            exportDone.setContentText(translations.getText("exportDoneText"));
+            exportDone.showAndWait();
             ExportWindow.getInstance().close();
         } else {
-            Alert somethingWentWrong = new Alert(Alert.AlertType.ERROR);
-            somethingWentWrong.setTitle("Chyba při exportování souborů");
-            somethingWentWrong.setContentText("Nastala neočekávaná chyba při exportování souborů");
-            somethingWentWrong.setContentText("Ujištěte se, že soubory, které chcete exportovat, nejsou využívány jinými procesy.");
-            somethingWentWrong.showAndWait();
+            Alert exportFailed = new Alert(Alert.AlertType.ERROR);
+            exportFailed.setTitle(translations.getText("exportFailedTitle"));
+            exportFailed.setContentText(translations.getText("exportFailedHeader"));
+            exportFailed.setContentText(translations.getText("exportFailedText"));
+            exportFailed.showAndWait();
         }
     }
 

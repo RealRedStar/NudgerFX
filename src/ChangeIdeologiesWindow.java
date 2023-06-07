@@ -13,6 +13,8 @@ public class ChangeIdeologiesWindow extends Stage {
 
     private static ChangeIdeologiesController controller = null;
 
+    private static final Translations translations = Translations.getInstance();
+
     public ChangeIdeologiesWindow(Country country) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(Path.of("Resources\\ChangeIdeologiesWindow.fxml").toUri().toURL());
         Scene scene = new Scene(fxmlLoader.load(), 580, 290);
@@ -23,18 +25,22 @@ public class ChangeIdeologiesWindow extends Stage {
         this.setMinHeight(330);
         controller = fxmlLoader.getController();
         this.setOnCloseRequest(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
         this.setOnHiding(event -> {
+            Main.getActiveWindows().remove(instance);
             instance = null;
             controller = null;
         });
+        this.setOnShown(event -> Main.getActiveWindows().add(this));
         this.setScene(scene);
-        this.setTitle("Upravit popularitu ideologiích");
+        this.setTitle(translations.getText("ChangeIdeologiesWindowTitle"));
         controller.setCountry(country);
         controller.initSpinners();
         instance = this;
+        translations.changeLanguage(this);
     }
 
     public static ChangeIdeologiesWindow getInstance() {

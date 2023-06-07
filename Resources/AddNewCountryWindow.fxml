@@ -23,7 +23,7 @@
    <top>
       <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
-            <Label text="Vytvořit/upravit národ">
+            <Label fx:id="addNewCountryLabel" text="Vytvořit/upravit národ">
                <font>
                   <Font name="System Bold" size="36.0" />
                </font>
@@ -43,37 +43,37 @@
                   <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
                </rowConstraints>
                <children>
-                  <Label prefHeight="20.0" prefWidth="63.0" text="*TAG:" textAlignment="CENTER" GridPane.rowIndex="1">
+                  <Label fx:id="tagLabel" prefHeight="20.0" prefWidth="63.0" text="*TAG:" textAlignment="CENTER" GridPane.rowIndex="1">
                      <font>
                         <Font size="14.0" />
                      </font>
                   </Label>
                   <TextField fx:id="tagTXT" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                  <Label prefHeight="20.0" prefWidth="63.0" text="*Název:" textAlignment="CENTER" GridPane.rowIndex="2">
+                  <Label fx:id="nameLabel" prefHeight="20.0" prefWidth="63.0" text="*Název:" textAlignment="CENTER" GridPane.rowIndex="2">
                      <font>
                         <Font size="14.0" />
                      </font>
                   </Label>
-                  <Label prefHeight="20.0" prefWidth="63.0" text="*Barva:" textAlignment="CENTER" GridPane.rowIndex="4">
+                  <Label fx:id="colorLabel" prefHeight="20.0" prefWidth="63.0" text="*Barva:" textAlignment="CENTER" GridPane.rowIndex="4">
                      <font>
                         <Font size="14.0" />
                      </font>
                   </Label>
                   <ColorPicker fx:id="colorNation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                  <Label prefHeight="20.0" prefWidth="120.0" text="ID hlavního města:" textAlignment="CENTER" GridPane.rowIndex="3">
+                  <Label fx:id="capitalLabel" prefHeight="20.0" prefWidth="120.0" text="ID hlavního města:" textAlignment="CENTER" GridPane.rowIndex="3">
                      <font>
                         <Font size="14.0" />
                      </font>
                   </Label>
                   <TextField fx:id="nameTXT" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                   <TextField fx:id="capitalTXT" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                  <Label prefHeight="20.0" prefWidth="154.0" text="Státy (kraje) národa:" textAlignment="CENTER" GridPane.rowIndex="6">
+                  <Label fx:id="statesLabel" prefHeight="20.0" prefWidth="154.0" text="Státy (kraje) národa:" textAlignment="CENTER" GridPane.rowIndex="6">
                      <font>
                         <Font size="14.0" />
                      </font>
                   </Label>
                   <CheckBox fx:id="onlyExistingStates" mnemonicParsing="false" onAction="#showOnlyExistingStates" text="Zobrazit pouze státy v pracovním adresáři" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-                  <Label prefHeight="20.0" prefWidth="63.0" text="Vlajka:" textAlignment="CENTER" GridPane.rowIndex="5">
+                  <Label fx:id="flagLabel" prefHeight="20.0" prefWidth="63.0" text="Vlajka:" textAlignment="CENTER" GridPane.rowIndex="5">
                      <font>
                         <Font size="14.0" />
                      </font>
@@ -114,7 +114,7 @@
                   <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                </columnResizePolicy>
             </TableView>
-            <Button mnemonicParsing="false" onAction="#changeIdeologies" text="Upravit popularitu ideologiích" />
+            <Button fx:id="changeIdeologiesBtn" mnemonicParsing="false" onAction="#changeIdeologies" text="Upravit popularitu ideologiích" />
          </children>
       </VBox>
    </center>

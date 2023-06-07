@@ -9,14 +9,22 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Class Countries represents static methods for working with countries. It also contains lists of loaded game countries and countries from working directory.
+ * @author RedStar
+ */
 public class Countries {
+    /** list of game countries */
     private static ObservableList<Country> gameCountries;
+    /** list of countries loaded from working directory */
     private static ObservableList<Country> workCountries;
+    /** List of all tags from both directories */
     private static ObservableList<String> tags;
+    /** List of tags loaded from only game directory */
     private static ArrayList<String> gameTags;
+    /** Instance of GameDirectories */
     private static final GameDirectories directories = GameDirectories.getInstance();
 
     public static void reloadGameCountries() {
@@ -229,6 +237,8 @@ public class Countries {
         }
         return null;
     }
+
+
 
     public static String getCountryCapital(File file) {
         try {

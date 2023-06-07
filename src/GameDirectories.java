@@ -5,13 +5,18 @@ import javax.swing.filechooser.FileSystemView;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+
 
 public class GameDirectories {
     private String gamePath;
     private String workingDirPath;
     private String modDirPath;
+    private Languages language;
 
     private static GameDirectories INSTANCE;
+    private static final Translations translations = Translations.getInstance();
 
     private GameDirectories(String gamePath, String workingDirPath, String modDirPath) {
         this.gamePath = gamePath;
@@ -20,15 +25,19 @@ public class GameDirectories {
     }
 
     private void setGamePath(String gamePath) {
-        this.gamePath = gamePath;
+        INSTANCE.gamePath = gamePath;
     }
 
     private void setWorkingDirPath(String workingDirPath) {
-        this.workingDirPath = workingDirPath;
+        INSTANCE.workingDirPath = workingDirPath;
     }
 
     private void setModDirPath(String modDirPath) {
-        this.modDirPath = modDirPath;
+        INSTANCE.modDirPath = modDirPath;
+    }
+
+    public void setLanguage(Languages language) {
+        INSTANCE.language = language;
     }
 
     public static void setDirectories(String gamePath, String workingDirPath, String modDirPath) {
@@ -42,6 +51,10 @@ public class GameDirectories {
     }
 
     public static GameDirectories getInstance() {
+        if (INSTANCE == null) {
+            INSTANCE = new GameDirectories("", "", "");
+            INSTANCE.setLanguage(Languages.ENGLISH);
+        }
         return INSTANCE;
     }
 
@@ -57,34 +70,44 @@ public class GameDirectories {
         return modDirPath;
     }
 
+    public Languages getLanguage() {
+        return language;
+    }
+
     public static boolean initDirectories() throws IOException {
-        if (!Files.exists(Path.of(System.getenv("APPDATA") + "\\NudgerFX")) || !Files.exists(Path.of(System.getenv("APPDATA") + "\\NudgerFX\\UserPreferredDirectories.txt")))
-            return false;
-
-
         try {
-            BufferedReader bf = new BufferedReader(new FileReader(System.getenv("APPDATA") + "\\NudgerFX\\UserPreferredDirectories.txt"));
+            List<String> settingsLines = Files.readAllLines(Path.of(System.getenv("APPDATA") + "\\NudgerFX\\Settings.txt"));
             String[] directories = new String[3];
-            String line = bf.readLine();
-            int i = 0;
-            while (line != null) {
-                directories[i] = line;
-                i++;
-                line = bf.readLine();
-            }
-            if (directories[0] == null || directories[1] == null)
-                return false;
+            directories[0] = settingsLines.get(0);
+            directories[1] = settingsLines.get(1);
+            directories[2] = settingsLines.get(2);
 
+            if (settingsLines.size() < 4)
+                throw new Exception();
+
+            if (directories[0] == null || directories[1] == null)
+                throw new Exception();
+
+            if (!checkValidity(directories[0]))
+                throw new Exception();
+
+            Languages language = Languages.valueOf(settingsLines.get(3));
 
             INSTANCE = new GameDirectories(directories[0], directories[1], directories[2]);
+            INSTANCE.language = language;
+
+            switch (language) {
+                case ENGLISH -> translations.setLocale(new Locale("en", "UK"));
+                case CZECH -> translations.setLocale(new Locale("cs", "CZ"));
+            }
 
             return true;
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Chyba při načítání souboru s preferovanými adresáři");
-            alert.setHeaderText("Vyskytla se chyba při načítání hlavního adresáře aplikace.");
-            alert.setContentText("Nebylo možné přečíst hlavní adresář aplikace NudgerFX s preferovanými pracovními adresáři hry Hearts of Iron IV. Budete muset znovu zadat adresáře v prvotním nastavení.");
-            e.printStackTrace();
+            Alert settingsError = new Alert(Alert.AlertType.ERROR);
+            settingsError.setTitle(translations.getText("settingsErrorTitle"));
+            settingsError.setHeaderText(translations.getText("settingsErrorHeader"));
+            settingsError.setContentText(translations.getText("settingsErrorText"));
+            settingsError.showAndWait();
             return false;
         }
     }
@@ -102,10 +125,11 @@ public class GameDirectories {
     public static void saveDirectories() {
         try {
             recreateAppDirectory();
-            BufferedWriter bf = new BufferedWriter(new FileWriter(System.getenv("APPDATA") + "\\NudgerFX\\UserPreferredDirectories.txt"));
+            BufferedWriter bf = new BufferedWriter(new FileWriter(System.getenv("APPDATA") + "\\NudgerFX\\Settings.txt", false));
             bf.write(INSTANCE.getGamePath() + "\n");
             bf.write(INSTANCE.getWorkingDirPath() + "\n");
             bf.write(INSTANCE.getModDirPath() + "\n");
+            bf.write(INSTANCE.getLanguage().getName() + "\n");
             bf.close();
         } catch (IOException e) {
             e.printStackTrace();
