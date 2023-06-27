@@ -1,5 +1,7 @@
 package CustomComponents;
 
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
@@ -32,11 +34,11 @@ public class FlagChooser extends GridPane {
     private ImageView fascistFlagView;
     private ImageView neutralFlagView;
 
-    private String defaultFlagPath;
-    private String democraticFlagPath;
-    private String communistFlagPath;
-    private String fascistFlagPath;
-    private String neutralFlagPath;
+    private StringProperty defaultFlagPath;
+    private StringProperty democraticFlagPath;
+    private StringProperty communistFlagPath;
+    private StringProperty fascistFlagPath;
+    private StringProperty neutralFlagPath;
 
     private boolean isDefaultEmpty = true;
     private boolean isDemocraticEmpty = true;
@@ -110,6 +112,7 @@ public class FlagChooser extends GridPane {
     private void getDefaultFlagComponents() {
         Label label = new Label("Výchozí:");
         label.setId("defaultFlagLabel");
+        defaultFlagPath = new SimpleStringProperty();
         defaultFlagView = new ImageView();
         defaultFlagView.setFitWidth(82);
         defaultFlagView.setFitHeight(52);
@@ -129,7 +132,7 @@ public class FlagChooser extends GridPane {
                 try {
                     defaultFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isDefaultEmpty = true;
-                    defaultFlagPath = "";
+
                     remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -142,7 +145,7 @@ public class FlagChooser extends GridPane {
         defaultFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEFAULT));
         try {
             defaultFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
-            defaultFlagPath = "";
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -173,6 +176,7 @@ public class FlagChooser extends GridPane {
     private void getDemocraticFlagComponents() {
         Label label = new Label("Demokracie:");
         label.setId("democraticLabel");
+        democraticFlagPath = new SimpleStringProperty();
         democraticFlagView = new ImageView();
         democraticFlagView.setFitWidth(82);
         democraticFlagView.setFitHeight(52);
@@ -191,7 +195,7 @@ public class FlagChooser extends GridPane {
                 try {
                     democraticFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isDemocraticEmpty = true;
-                    democraticFlagPath = "";
+
                     remove.setVisible(false);
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -204,7 +208,7 @@ public class FlagChooser extends GridPane {
         democraticFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.DEMOCRATIC));
         try {
             democraticFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
-            democraticFlagPath = "";
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -222,6 +226,7 @@ public class FlagChooser extends GridPane {
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Komunismus:");
         label.setId("communismLabel");
+        communistFlagPath = new SimpleStringProperty();
         communistFlagView = new ImageView();
         communistFlagView.setFitWidth(82);
         communistFlagView.setFitHeight(52);
@@ -241,7 +246,7 @@ public class FlagChooser extends GridPane {
                     communistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isCommunistEmpty = true;
                     remove.setVisible(false);
-                    communistFlagPath = "";
+
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -253,7 +258,7 @@ public class FlagChooser extends GridPane {
         communistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.COMMUNIST));
         try {
             communistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
-            communistFlagPath = "";
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -270,6 +275,7 @@ public class FlagChooser extends GridPane {
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Fašismus:");
         label.setId("fascismLabel");
+        fascistFlagPath = new SimpleStringProperty();
         fascistFlagView = new ImageView();
         fascistFlagView.setFitWidth(82);
         fascistFlagView.setFitHeight(52);
@@ -289,7 +295,6 @@ public class FlagChooser extends GridPane {
                     fascistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isFascistEmpty = true;
                     remove.setVisible(false);
-                    fascistFlagPath = "";
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -301,7 +306,7 @@ public class FlagChooser extends GridPane {
         fascistFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.FASCIST));
         try {
             fascistFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
-            fascistFlagPath = "";
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -318,6 +323,7 @@ public class FlagChooser extends GridPane {
         vBox.setAlignment(Pos.CENTER);
         Label label = new Label("Neutralita:");
         label.setId("neutralityLabel");
+        neutralFlagPath = new SimpleStringProperty();
         neutralFlagView = new ImageView();
         neutralFlagView.setFitWidth(82);
         neutralFlagView.setFitHeight(52);
@@ -337,7 +343,7 @@ public class FlagChooser extends GridPane {
                     neutralFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
                     isNeutralEmpty = true;
                     remove.setVisible(false);
-                    neutralFlagPath = "";
+
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -349,7 +355,7 @@ public class FlagChooser extends GridPane {
         neutralFlagView.setOnMouseClicked(event -> changeFlag(typeOfFlagView.NEUTRAL));
         try {
             neutralFlagView.setImage(SwingFXUtils.toFXImage(ImageIO.read(new File("Resources\\Textures\\no_flag.png")), null));
-            neutralFlagPath = "";
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -365,30 +371,31 @@ public class FlagChooser extends GridPane {
         FileChooser fileChooser = new FileChooser();
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("pictures", "*.BMP", "*.JPG", "*.JPEG", "*.PNG", "*.TGA"));
         Image image = null;
+        File imageFile;
         try {
-            File imageFile = fileChooser.showOpenDialog(null);
+            imageFile = fileChooser.showOpenDialog(null);
             BufferedImage bfImage = ImageIO.read(imageFile);
             image = SwingFXUtils.toFXImage(bfImage, null);
             switch (indexOfFlagViewer) {
                 case DEFAULT -> {
                     defaultFlagView.setImage(image);
-                    defaultFlagPath = imageFile.getPath();
+                    defaultFlagPath.set(imageFile.getPath());
                 }
                 case DEMOCRATIC -> {
                     democraticFlagView.setImage(image);
-                    democraticFlagPath = imageFile.getPath();
+                    democraticFlagPath.set(imageFile.getPath());
                 }
                 case COMMUNIST -> {
                     communistFlagView.setImage(image);
-                    communistFlagPath = imageFile.getPath();
+                    communistFlagPath.set(imageFile.getPath());
                 }
                 case FASCIST -> {
                     fascistFlagView.setImage(image);
-                    fascistFlagPath = imageFile.getPath();
+                    fascistFlagPath.set(imageFile.getPath());
                 }
                 case NEUTRAL -> {
                     neutralFlagView.setImage(image);
-                    neutralFlagPath = imageFile.getPath();
+                    neutralFlagPath.set(imageFile.getPath());
                 }
             }
         } catch (Exception ignored) {
@@ -397,22 +404,62 @@ public class FlagChooser extends GridPane {
     }
 
     public String getDefaultFlagPath() {
+        return defaultFlagPath.get();
+    }
+
+    public StringProperty defaultFlagPathProperty() {
         return defaultFlagPath;
     }
 
+    public void setDefaultFlagPath(String defaultFlagPath) {
+        this.defaultFlagPath.set(defaultFlagPath);
+    }
+
     public String getDemocraticFlagPath() {
+        return democraticFlagPath.get();
+    }
+
+    public StringProperty democraticFlagPathProperty() {
         return democraticFlagPath;
     }
 
+    public void setDemocraticFlagPath(String democraticFlagPath) {
+        this.democraticFlagPath.set(democraticFlagPath);
+    }
+
     public String getCommunistFlagPath() {
+        return communistFlagPath.get();
+    }
+
+    public StringProperty communistFlagPathProperty() {
         return communistFlagPath;
     }
 
+    public void setCommunistFlagPath(String communistFlagPath) {
+        this.communistFlagPath.set(communistFlagPath);
+    }
+
     public String getFascistFlagPath() {
+        return fascistFlagPath.get();
+    }
+
+    public StringProperty fascistFlagPathProperty() {
         return fascistFlagPath;
     }
 
+    public void setFascistFlagPath(String fascistFlagPath) {
+        this.fascistFlagPath.set(fascistFlagPath);
+    }
+
     public String getNeutralFlagPath() {
+        return neutralFlagPath.get();
+    }
+
+    public StringProperty neutralFlagPathProperty() {
         return neutralFlagPath;
+    }
+
+    public void setNeutralFlagPath(String neutralFlagPath) {
+        this.neutralFlagPath.set(neutralFlagPath);
     }
 }

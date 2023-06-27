@@ -112,6 +112,12 @@ public class AddNewCountryWindowController {
         flagChooser.getFascistFlagView().imageProperty().bindBidirectional(country.fascistFlagProperty());
         flagChooser.getNeutralFlagView().imageProperty().bindBidirectional(country.neutralFlagProperty());
 
+        flagChooser.defaultFlagPathProperty().bindBidirectional(country.defaultFlagPathProperty());
+        flagChooser.democraticFlagPathProperty().bindBidirectional(country.democraticFlagPathProperty());
+        flagChooser.communistFlagPathProperty().bindBidirectional(country.communistFlagPathProperty());
+        flagChooser.fascistFlagPathProperty().bindBidirectional(country.fascistFlagPathProperty());
+        flagChooser.neutralFlagPathProperty().bindBidirectional(country.neutralFlagPathProperty());
+
         if (colorNation.getValue() == null) {
             colorNation.valueProperty().setValue(Color.BLACK);
         }
@@ -304,13 +310,13 @@ public class AddNewCountryWindowController {
 //                BufferedImage flag = SwingFXUtils.fromFXImage(country.getDefaultFlag(), null);
 
 
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\" + country.getTag() + ".tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 82x52! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDefaultFlagPath(), flagsPath + "\\" + country.getTag() + ".tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\medium\\" + country.getTag() + ".tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 41x26! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDefaultFlagPath(), flagsPath + "\\medium\\" + country.getTag() + ".tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDefaultFlagPath(), flagsPath + "\\small\\" + country.getTag() + ".tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 10x7! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDefaultFlagPath(), flagsPath + "\\small\\" + country.getTag() + ".tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
 //
@@ -342,13 +348,13 @@ public class AddNewCountryWindowController {
 
             if (country.getDemocraticFlag() != null && !flagChooser.isDemocraticEmpty()) {
 
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\" + country.getTag() + "_democratic.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 82x52! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDemocraticFlagPath(), flagsPath + "\\" + country.getTag() + "_democratic.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_democratic.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 41x26! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDemocraticFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_democratic.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getDemocraticFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_democratic.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 10x7! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getDemocraticFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_democratic.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
 
@@ -381,13 +387,13 @@ public class AddNewCountryWindowController {
 
             if (country.getCommunistFlag() != null && !flagChooser.isCommunistEmpty()) {
 
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\" + country.getTag() + "_communism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 82x52! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getCommunistFlagPath(), flagsPath + "\\" + country.getTag() + "_communism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_communism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 41x26! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getCommunistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_communism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getCommunistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_communism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 10x7! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getCommunistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_communism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
 
@@ -419,13 +425,13 @@ public class AddNewCountryWindowController {
 
             if (country.getFascistFlag() != null && !flagChooser.isFascistEmpty()) {
 
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\" + country.getTag() + "_fascism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 82x52! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getFascistFlagPath(), flagsPath + "\\" + country.getTag() + "_fascism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_fascism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 41x26! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getFascistFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_fascism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getFascistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_fascism.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 10x7! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getFascistFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_fascism.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
 
@@ -457,13 +463,13 @@ public class AddNewCountryWindowController {
 
             if (country.getNeutralFlag() != null && !flagChooser.isNeutralEmpty()) {
 
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 82x52 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\" + country.getTag() + "_neutrality.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 82x52! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getNeutralFlagPath(), flagsPath + "\\" + country.getTag() + "_neutrality.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 41x26 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_neutrality.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 41x26! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getNeutralFlagPath(), flagsPath + "\\medium\\" + country.getTag() + "_neutrality.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
-                command = String.format("GraphicsMagick\\gm.exe convert %s -resize 10x7 -depth 8 -type TrueColorMatte -compress None %s", flagChooser.getNeutralFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_neutrality.tga");
+                command = String.format("GraphicsMagick\\gm.exe convert \"%s\" -resize 10x7! -depth 8 -type TrueColorMatte -compress None \"%s\"", flagChooser.getNeutralFlagPath(), flagsPath + "\\small\\" + country.getTag() + "_neutrality.tga");
                 process = Runtime.getRuntime().exec(command);
                 process.waitFor();
 

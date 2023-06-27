@@ -45,13 +45,34 @@ public class Countries {
                 Color color = getCountryColor(path);
                 ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
                 ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
-                Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
-                Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
-                Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
-                Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
-                Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                File defaultFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.DEFAULT);
+                File democraticFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.DEMOCRATIC);
+                File communistFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.COMMUNIST);
+                File fascistFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.FASCIST);
+                File neutralFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.NEUTRAL);
+                Image defaultFlag = getCountryFlag(defaultFlagFile);
+                Image democraticFlag = getCountryFlag(democraticFlagFile);
+                Image communistFlag = getCountryFlag(communistFlagFile);
+                Image fascistFlag = getCountryFlag(fascistFlagFile);
+                Image neutralFlag = getCountryFlag(neutralFlagFile);
+                String defaultFlagPath = "";
+                String democraticFlagPath = "";
+                String communistFlagPath = "";
+                String fascistFlagPath = "";
+                String neutralFlagPath = "";
+                if (defaultFlagFile != null)
+                    defaultFlagPath = defaultFlagFile.getPath();
+                if (democraticFlagFile != null)
+                    democraticFlagPath = democraticFlagFile.getPath();
+                if (communistFlagFile != null)
+                    communistFlagPath = communistFlagFile.getPath();
+                if (fascistFlagFile != null)
+                    fascistFlagPath = fascistFlagFile.getPath();
+                if (neutralFlagFile != null)
+                    neutralFlagPath = neutralFlagFile.getPath();
+
                 int[] ideologies = getCountryIdeologies(file.getPath());
-                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, defaultFlagPath, democraticFlagPath, communistFlagPath, fascistFlagPath, neutralFlagPath,  ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
                 gameCountries.add(country);
             }
         }
@@ -180,21 +201,51 @@ public class Countries {
                 Color color = getCountryColor(path);
                 ArrayList<State> ownedStates = States.getCountriesOwnedStates().get(tag);
                 ArrayList<State> coreStates = States.getCountriesCoreStates().get(tag);
-                Image defaultFlag = getCountryFlag(tag, Country.FlagTypes.DEFAULT);
-                Image democraticFlag = getCountryFlag(tag, Country.FlagTypes.DEMOCRATIC);
-                Image communistFlag = getCountryFlag(tag, Country.FlagTypes.COMMUNIST);
-                Image fascistFlag = getCountryFlag(tag, Country.FlagTypes.FASCIST);
-                Image neutralFlag = getCountryFlag(tag, Country.FlagTypes.NEUTRAL);
+                File defaultFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.DEFAULT);
+                File democraticFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.DEMOCRATIC);
+                File communistFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.COMMUNIST);
+                File fascistFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.FASCIST);
+                File neutralFlagFile = getCountryFlagAsFile(tag, Country.FlagTypes.NEUTRAL);
+                Image defaultFlag = getCountryFlag(defaultFlagFile);
+                Image democraticFlag = getCountryFlag(democraticFlagFile);
+                Image communistFlag = getCountryFlag(communistFlagFile);
+                Image fascistFlag = getCountryFlag(fascistFlagFile);
+                Image neutralFlag = getCountryFlag(neutralFlagFile);
+                String defaultFlagPath = "";
+                String democraticFlagPath = "";
+                String communistFlagPath = "";
+                String fascistFlagPath = "";
+                String neutralFlagPath = "";
+                if (defaultFlagFile != null)
+                    defaultFlagPath = defaultFlagFile.getPath();
+                if (democraticFlagFile != null)
+                    democraticFlagPath = democraticFlagFile.getPath();
+                if (communistFlagFile != null)
+                    communistFlagPath = communistFlagFile.getPath();
+                if (fascistFlagFile != null)
+                    fascistFlagPath = fascistFlagFile.getPath();
+                if (neutralFlagFile != null)
+                    neutralFlagPath = neutralFlagFile.getPath();
+
                 int[] ideologies = getCountryIdeologies(file.getPath());
-                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
+                Country country = new Country(tag, name, capital, color, defaultFlag, democraticFlag, communistFlag, fascistFlag, neutralFlag, defaultFlagPath, democraticFlagPath, communistFlagPath, fascistFlagPath, neutralFlagPath,  ideologies[0], ideologies[1], ideologies[2], ideologies[3], ownedStates, coreStates);
                 workCountries.add(country);
             }
         }
     }
 
+    public static Image getCountryFlag(File file) {
+        if (file == null)
+            return null;
+        try {
+            return SwingFXUtils.toFXImage(ImageIO.read(file), null);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 
-    public static Image getCountryFlag(String tag, Country.FlagTypes flagType) {
-        Image flag;
+    public static File getCountryFlagAsFile(String tag, Country.FlagTypes flagType) {
         try {
             File fileFromWorkDir = null;
             File fileFromGameDir = null;
@@ -222,13 +273,11 @@ public class Countries {
             }
 
             if (fileFromWorkDir.exists()) {
-                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromWorkDir), null);
-                return flag;
+                return fileFromWorkDir;
             }
 
             if (fileFromGameDir.exists()) {
-                flag = SwingFXUtils.toFXImage(ImageIO.read(fileFromGameDir), null);
-                return flag;
+                return fileFromGameDir;
             }
 
 
