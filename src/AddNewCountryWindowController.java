@@ -1,6 +1,5 @@
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -10,13 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.Priority;
 import javafx.scene.paint.Color;
-
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -150,7 +143,7 @@ public class AddNewCountryWindowController {
     }
 
 
-    void initTable() {
+    public void initTable() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         stateColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         fileColumn.setCellValueFactory(new PropertyValueFactory<>("fileDirectory"));
@@ -172,7 +165,7 @@ public class AddNewCountryWindowController {
         statesTableView.sort();
     }
 
-    void reloadStates(boolean showOnlyFromWorkDir) {
+    public void reloadStates(boolean showOnlyFromWorkDir) {
         ObservableList<State> states = FXCollections.observableArrayList();
 
 
