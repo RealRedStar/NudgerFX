@@ -1,5 +1,8 @@
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
+package Controllers;
+
+import Models.Country;
+import OtherClasses.Translations;
+import Windows.ChangeIdeologiesWindow;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -31,7 +34,7 @@ public class ChangeIdeologiesController {
 
     private static final Translations translations = Translations.getInstance();
 
-    void initSpinners() {
+    public void initSpinners() {
         democraticSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, country.getDemocraticSupport()));
         democraticSpinner.getValueFactory().setConverter(new SpinnerValidator());
         democraticSpinner.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -92,7 +95,7 @@ public class ChangeIdeologiesController {
     }
 
     @FXML
-    void cancel() {
+    public void cancel() {
         ChangeIdeologiesWindow.getInstance().close();
     }
 

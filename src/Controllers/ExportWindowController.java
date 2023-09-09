@@ -1,3 +1,8 @@
+package Controllers;
+
+import OtherClasses.GameDirectories;
+import OtherClasses.Translations;
+import Windows.ExportWindow;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -102,7 +107,7 @@ public class ExportWindowController {
         return true;
     }
 
-    void fillTextFields() {
+    public void fillTextFields() {
         fromTXT.setText(directories.getWorkingDirPath());
         toTXT.setText(directories.getModDirPath());
     }

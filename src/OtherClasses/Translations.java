@@ -1,3 +1,5 @@
+package OtherClasses;
+
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -45,7 +47,7 @@ public class Translations {
     }
 
     public void changeLanguage(Stage stage) {
-        stage.setTitle(getText(stage.getClass().getName() + "Title"));
+        stage.setTitle(getText(stage.getClass().getSimpleName() + "Title"));
         Parent root = stage.getScene().getRoot();
         List<Node> components = root.lookupAll("*").stream().toList();
         changeLanguage(components);

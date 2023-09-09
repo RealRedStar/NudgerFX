@@ -1,3 +1,7 @@
+package OtherClasses;
+
+import Windows.InitialWindow;
+import Windows.MainWindow;
 import javafx.application.Application;
 import javafx.stage.Stage;
 

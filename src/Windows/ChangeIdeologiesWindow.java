@@ -1,11 +1,15 @@
+package Windows;
+
+import Controllers.ChangeIdeologiesController;
+import Models.Country;
+import OtherClasses.Main;
+import OtherClasses.Translations;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.nio.file.Path;
-import java.util.Scanner;
 
 public class ChangeIdeologiesWindow extends Stage {
 

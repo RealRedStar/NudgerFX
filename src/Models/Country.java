@@ -1,3 +1,5 @@
+package Models;
+
 import javafx.beans.property.*;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;

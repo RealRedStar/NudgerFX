@@ -1,4 +1,5 @@
-import javafx.collections.ObservableList;
+package OtherClasses;
+
 import javafx.scene.control.Alert;
 
 import javax.swing.filechooser.FileSystemView;

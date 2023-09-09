@@ -1,3 +1,7 @@
+package OtherClasses;
+
+import Models.Country;
+import Models.State;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingFXUtils;
@@ -12,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Class Countries represents static methods for working with countries. It also contains lists of loaded game countries and countries from working directory.
+ * Class OtherClasses.Countries represents static methods for working with countries. It also contains lists of loaded game countries and countries from working directory.
  * @author RedStar
  */
 public class Countries {
@@ -24,7 +28,7 @@ public class Countries {
     private static ObservableList<String> tags;
     /** List of tags loaded from only game directory */
     private static ArrayList<String> gameTags;
-    /** Instance of GameDirectories */
+    /** Instance of OtherClasses.GameDirectories */
     private static final GameDirectories directories = GameDirectories.getInstance();
 
     public static void reloadGameCountries() {

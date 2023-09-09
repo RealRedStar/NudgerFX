@@ -1,3 +1,7 @@
+package Controllers;
+
+import OtherClasses.*;
+import Windows.InitialWindow;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -75,7 +79,7 @@ public class InitialWindowController {
         InitialWindow.getInstance().close();
     }
 
-    void initLanguageBox() {
+    public void initLanguageBox() {
         languageBox.setItems(FXCollections.observableArrayList(Languages.values()));
         if (directories.getLanguage() != null) {
             languageBox.setValue(directories.getLanguage());
@@ -121,7 +125,7 @@ public class InitialWindowController {
         }
     }
 
-    void fillTextFields() {
+    public void fillTextFields() {
         if (Objects.equals(directories.getGamePath(), "") && Objects.equals(directories.getWorkingDirPath(), "")) {
             mainDirectoryTXT.setText(GameDirectories.tryToGetDefaultGameDir());
             workingDirectoryTXT.setText(GameDirectories.tryToGetDefaultWorkingDir());

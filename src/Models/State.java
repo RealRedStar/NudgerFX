@@ -1,3 +1,5 @@
+package Models;
+
 import javafx.beans.property.*;
 
 import java.io.File;

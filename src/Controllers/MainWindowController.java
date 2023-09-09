@@ -1,3 +1,7 @@
+package Controllers;
+
+import OtherClasses.Translations;
+import Windows.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;

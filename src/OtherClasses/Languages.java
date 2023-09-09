@@ -1,3 +1,5 @@
+package OtherClasses;
+
 public enum Languages {
     CZECH("Čeština"), ENGLISH("English");
 

@@ -1,3 +1,14 @@
+package Controllers;
+
+import CustomComponents.CoreTableCell;
+import CustomComponents.OwnerTableCell;
+import Models.*;
+import OtherClasses.Countries;
+import OtherClasses.GameDirectories;
+import OtherClasses.States;
+import OtherClasses.Translations;
+import Windows.AddNewCountryWindow;
+import Windows.ChangeIdeologiesWindow;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -71,7 +82,7 @@ public class AddNewCountryWindowController {
     @FXML
     private TextField tagTXT;
 
-    Country country;
+    public Country country;
 
     private final GameDirectories directories;
 
@@ -744,8 +755,8 @@ public class AddNewCountryWindowController {
                 bf.append(String.format(" %s_democratic_DEF:0 \"the %s Republic\"\n", country.getTag(), country.getName()));
                 bf.append(String.format(" %s_neutrality:0 \"%s Empire\"\n", country.getTag(), country.getName()));
                 bf.append(String.format(" %s_neutrality:0 \"the %s Empire\"\n", country.getTag(), country.getName()));
-                bf.append(String.format(" %s_communism:0 \"Communist State of %s\"\n", country.getTag(), country.getName()));
-                bf.append(String.format(" %s_communism_DEF:0 \"the Communist State of %s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_communism:0 \"Communist Models.State of %s\"\n", country.getTag(), country.getName()));
+                bf.append(String.format(" %s_communism_DEF:0 \"the Communist Models.State of %s\"\n", country.getTag(), country.getName()));
                 bf.append(String.format(" %s_fascism_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
                 bf.append(String.format(" %s_democratic_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));
                 bf.append(String.format(" %s_neutrality_ADJ:0 \"%s\"\n", country.getTag(), country.getName()));

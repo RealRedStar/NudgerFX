@@ -1,3 +1,6 @@
+package OtherClasses;
+
+import Models.State;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 

@@ -1,3 +1,8 @@
+package CustomComponents;
+
+import Models.State;
+import Windows.AddNewCountryWindow;
+import Controllers.AddNewCountryWindowController;
 import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TableCell;

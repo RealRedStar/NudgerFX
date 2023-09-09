@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="308.0" prefWidth="620.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="InitialWindowController">
+<BorderPane prefHeight="308.0" prefWidth="620.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.InitialWindowController">
    <center>
       <VBox minHeight="134.0" minWidth="600.0" prefHeight="134.0" prefWidth="600.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>

@@ -1,3 +1,9 @@
+package Controllers;
+
+import OtherClasses.Countries;
+import Models.Country;
+import OtherClasses.Translations;
+import Windows.RemoveCountryWindow;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -22,7 +28,7 @@ public class RemoveCountryWindowController {
 
     private static final Translations translations = Translations.getInstance();
 
-    void reloadCountries() {
+    public void reloadCountries() {
         ObservableList<Country> list = FXCollections.observableArrayList();
         countriesList.setItems(Countries.getWorkCountries());
     }

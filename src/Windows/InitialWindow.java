@@ -1,3 +1,8 @@
+package Windows;
+
+import Controllers.InitialWindowController;
+import OtherClasses.Main;
+import OtherClasses.Translations;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
