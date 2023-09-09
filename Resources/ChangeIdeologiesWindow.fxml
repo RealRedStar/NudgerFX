@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="300.0" prefWidth="580.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ChangeIdeologiesController">
+<BorderPane prefHeight="300.0" prefWidth="580.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.ChangeIdeologiesController">
    <bottom>
       <HBox alignment="CENTER" prefHeight="45.0" prefWidth="576.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
@@ -25,7 +25,7 @@
    <top>
       <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="64.0" prefWidth="580.0" spacing="10.0" BorderPane.alignment="TOP_LEFT">
          <children>
-            <Label text="Upravit popularitu ideologií">
+            <Label fx:id="changeIdeologiesLabel" text="Upravit popularitu ideologií">
                <font>
                   <Font name="System Bold" size="36.0" />
                </font>
@@ -50,15 +50,15 @@
             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="NEVER" />
         </rowConstraints>
          <children>
-            <Label text="Demokracie: " />
-            <Label text="Komunismus: " GridPane.rowIndex="1" />
-            <Label text="Fašismus: " GridPane.rowIndex="2" />
-            <Label text="Neutralita: " GridPane.rowIndex="3" />
+            <Label fx:id="democraticLabel" text="Demokracie: " />
+            <Label fx:id="communismLabel" text="Komunismus: " GridPane.rowIndex="1" />
+            <Label fx:id="fascismLabel" text="Fašismus: " GridPane.rowIndex="2" />
+            <Label fx:id="neutralityLabel" text="Neutralita: " GridPane.rowIndex="3" />
             <Spinner fx:id="democraticSpinner" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" />
             <Spinner fx:id="communistSpinner" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             <Spinner fx:id="fascistSpinner" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="2" />
             <Spinner fx:id="neutralitySpinner" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <Label text="Součet:" GridPane.rowIndex="4" />
+            <Label fx:id="sumLabel" text="Součet:" GridPane.rowIndex="4" />
             <TextField fx:id="sumTXT" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="4" />
          </children>
          <padding>

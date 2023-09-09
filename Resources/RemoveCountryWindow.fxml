@@ -9,17 +9,17 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="374.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="RemoveCountryWindowController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="374.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.RemoveCountryWindowController">
    <top>
       <VBox prefHeight="110.0" prefWidth="580.0" BorderPane.alignment="CENTER">
          <children>
-            <Label text="Smazat národ">
+            <Label id="removeCountryLabel" fx:id="removeCountryLabel" text="Smazat národ">
                <font>
                   <Font name="System Bold" size="36.0" />
                </font>
             </Label>
-            <Label alignment="TOP_LEFT" prefHeight="37.0" text="Upozornění: Kvůli bezpečnosti a kompatibilitě Hearts of Iron IV se zobrazují pouze nově vytvořené národy v pracovním adresáři." textOverrun="CLIP" wrapText="true" />
-            <Label text="Vyberte národ, který chcete odstanit:" />
+            <Label fx:id="removeCountryWinWarnLabel" alignment="TOP_LEFT" prefHeight="37.0" text="Upozornění: Kvůli bezpečnosti a kompatibilitě Hearts of Iron IV se zobrazují pouze nově vytvořené národy v pracovním adresáři." textOverrun="CLIP" wrapText="true" />
+            <Label fx:id="removeCountryWinSelectLabel" text="Vyberte národ, který chcete odstanit:" />
          </children>
       </VBox>
    </top>
