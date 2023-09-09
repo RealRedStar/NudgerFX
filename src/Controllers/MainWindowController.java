@@ -30,6 +30,20 @@ public class MainWindowController {
         }
     }
 
+    @FXML
+    public void openCreateCharacterWin(ActionEvent event) {
+        try {
+            if (CreateNewCharacterWindow.getInstance() == null) {
+                CreateNewCharacterWindow window = new CreateNewCharacterWindow();
+                window.showAndWait();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
 
     public void exportFiles(ActionEvent event) {
         try {
@@ -75,4 +89,5 @@ public class MainWindowController {
             e.printStackTrace();
         }
     }
+
 }
